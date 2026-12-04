@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Focisuli edzőtábor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lelkesítő, esti villanyfényes meccshangulat gyerekeknek
+   IDEA: kivilágított stadion – nyírt fűcsíkok, krétavonalak, LED-reklámpalánk, eredményjelző
+   PICTURE: a választott sztár mezben (név, mezszám), a minijátékok perspektivikus pályán
+   COLOUR and TYPE: éjkék lelátó, fűzöld, krétafehér, kapusmez-sárga; Teko + Nunito
+   LAYOUT: egy oszlop telefonon; játékoskártya + edzéslista szélesen */
+:root{color-scheme:light dark;--g1:light-dark(#2b8638,#123a1c);--g2:light-dark(#33944a,#164523);--card:light-dark(#fbfdf7,#0e2215);--ink:light-dark(#11201a,#e8f4e8);--mut:light-dark(#4d6153,#a5c1aa);--line:light-dark(#dce7d8,#26422e);--acc:#ffd21f;--red:#e5383b;--ok:#1f9d55;--night:#2f8fd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:linear-gradient(180deg,var(--night) 0,#79c6f2 150px,transparent 151px),repeating-linear-gradient(90deg,var(--g1) 0 64px,var(--g2) 64px 128px)}
+h1,h2,h3{font-family:Teko,Impact,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+.band{padding:clamp(16px,4vw,44px) max(4vw,14px);max-width:1040px;margin:0 auto}
+.card{background:var(--card);border-radius:20px;padding:clamp(16px,3vw,26px);box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.big{display:block;width:100%;min-height:56px;border:0;border-radius:16px;background:linear-gradient(#ffe25a,#ffcf0f);color:#1b1600;font-weight:900;font-size:19px;margin-top:16px;box-shadow:0 5px 0 #b8940c,0 10px 18px rgba(0,0,0,.2)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b8940c}
+.big:disabled{background:#a3ada5;box-shadow:none;color:#3c463e;cursor:not-allowed}
+.ghost{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.6);color:#fff;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scr{display:none}.scr.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.brand{color:#fff;text-align:center;margin:4px 0 20px}
+.brand h1{font-size:clamp(56px,13vw,96px);letter-spacing:.02em;text-shadow:0 4px 0 #0a1428,0 0 30px rgba(255,210,31,.35)}
+.brand h1 span{color:var(--acc)}
+.brand p{margin:0;font-weight:800;opacity:.95}
+.form{max-width:660px;margin:0 auto}
+.form label{display:block;font-weight:900;margin-bottom:12px}
+.form input{display:block;width:100%;margin-top:6px;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end}
+.lvl{margin:0 0 12px;color:var(--mut);font-size:14px;min-height:21px;font-weight:700}
+.form h2{font-size:32px;margin:6px 0 10px}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick{border:0;border-radius:18px;padding:8px 6px 12px;text-align:center;color:#fff;background:linear-gradient(170deg,var(--kc) 0%,#0b1a33 78%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.12);transition:transform .15s}
+.pick canvas{width:100%;max-width:130px;aspect-ratio:3/4;display:block;margin:0 auto}
+.pick b{display:block;font-family:Teko,sans-serif;font-size:clamp(18px,4.8vw,26px);line-height:1;overflow-wrap:anywhere;font-weight:600}
+.pick small{display:block;opacity:.85;font-size:12.5px;line-height:1.3;font-weight:700}
+.pick[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--acc),0 0 0 3px rgba(255,210,31,.35);transform:translateY(-3px)}
+.err{color:var(--red);font-weight:800;min-height:24px;margin:8px 0 0}
+</style>
+<section id="setup" class="scr on band">
+  <header class="brand"><h1>Foci<span>suli</span></h1><p>Edzd fel a kedvenc sztárodat – minden jó válasz erősebbé teszi!</p></header>
+  <div class="card form">
+    <div class="row2">
+      <label>A neved<input id="fname" maxlength="16" autocomplete="off" placeholder="pl. Lili"></label>
+      <label>Életkorod<input id="fage" type="number" min="5" max="18" inputmode="numeric" placeholder="9"></label>
+    </div>
+    <p class="lvl" id="flvl"></p>
+    <h2>Válassz játékost</h2>
+    <div class="picks" id="picks"></div>
+    <button class="big" id="go">Irány az edzés!</button>
+    <p class="err" id="ferr"></p>
+  </div>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;margin-bottom:18px}
+.top small{font-weight:800;opacity:.9;font-size:15px}
+.top h1{font-size:clamp(38px,7vw,54px)}
+.hubgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start}
+.pc{color:#fff;background:radial-gradient(120% 70% at 30% 0%,var(--kc),#0b1a33 75%);position:relative;overflow:hidden}
+.pc::after{content:"";position:absolute;inset:auto -20% -40% -20%;height:60%;background:radial-gradient(closest-side,rgba(255,255,255,.08),transparent)}
+.pchead{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:4px 14px;align-items:center}
+.pc canvas{width:100%;aspect-ratio:3/4}
+.pcinfo b{display:block;font-family:Teko,sans-serif;font-size:36px;line-height:.95;font-weight:600}
+.pcinfo span{display:block;opacity:.8;font-size:14px;font-weight:700}
+.ovr{display:inline-flex!important;align-items:baseline;gap:6px;margin-top:8px;opacity:1!important}
+.ovr em{font-style:normal;font-family:Teko,sans-serif;font-size:52px;line-height:.8;color:var(--acc)}
+#bars{margin-top:12px;position:relative;z-index:1}
+.bar{display:grid;grid-template-columns:6.2em minmax(0,1fr) 2.2em;gap:10px;align-items:center;margin:8px 0;font-weight:800;font-size:15px}
+.bar i{height:12px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar i b{display:block;height:100%;background:linear-gradient(90deg,#2fd36a,var(--acc));border-radius:8px;transition:width .9s cubic-bezier(.2,.9,.2,1)}
+.bar em{font-style:normal;font-family:Teko,sans-serif;font-size:24px;text-align:right}
+.right h2{color:#fff;font-size:34px;margin-bottom:8px}
+.trs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tr{background:var(--card);border:0;border-radius:16px;padding:12px;text-align:left;min-height:84px;box-shadow:0 5px 0 rgba(0,0,0,.2);display:grid;grid-template-columns:42px minmax(0,1fr);gap:2px 10px;align-items:center}
+.tr svg{grid-row:span 3;width:42px;height:42px;border-radius:12px;background:#0b1a33;color:var(--acc);padding:7px}
+.tr .tn{font-weight:900;line-height:1.15}
+.tr .ts{font-size:13px;color:var(--mut);font-weight:700}
+.tr .tc{font-family:Teko,sans-serif;font-size:20px;color:#a87700;line-height:1}
+.tr.ok .tc{color:var(--ok)}
+.tr.ok svg{background:var(--ok);color:#fff}
+.match{font-size:20px;background:#fff}
+.reco{color:#fff;font-size:14px;margin-top:12px;font-weight:800}
+.soon{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;color:#fff;font-size:14px;font-weight:800}
+.soon span{border:2px dashed rgba(255,255,255,.55);border-radius:30px;padding:6px 12px}
+@media(max-width:760px){.hubgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:370px){.trs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="hub" class="scr band">
+  <div class="top"><div><small id="hday"></small><h1 id="hname"></h1></div><button class="ghost" id="reset">Új játék</button></div>
+  <div class="hubgrid">
+    <div class="card pc" id="pc">
+      <div class="pchead">
+        <canvas id="pcv"></canvas>
+        <div class="pcinfo"><b id="pcname"></b><span id="pcteam"></span><span class="ovr"><em id="ovr"></em> összérték</span></div>
+      </div>
+      <div id="bars"></div>
+    </div>
+    <div class="right">
+      <h2>Mai edzések</h2>
+      <div id="trs" class="trs"></div>
+      <button class="big match" id="mbtn"></button>
+      <p class="reco" id="reco"></p>
+      <div class="soon"><span>Hamarosan: Kupa</span><span>Hamarosan: Világbajnokság</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#play{position:fixed;inset:0;z-index:5;background:#0b1a33}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hud{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 10px 10px;background:linear-gradient(rgba(5,12,25,.75),rgba(5,12,25,0));color:#fff;pointer-events:none}
+.hud button{pointer-events:auto;width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;font-weight:900;flex:none}
+.hud b{font-family:Teko,sans-serif;font-size:27px;font-weight:600;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud span{white-space:nowrap;flex:none;font-family:Teko,sans-serif;font-size:20px;margin-left:auto;text-align:right;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:10px;line-height:1.2}
+.ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,15,30,.66)}
+.ov.on{display:flex}
+.ov .card{width:min(520px,100%);max-height:92vh;overflow:auto;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.ov h2{font-size:38px}.ov h3{font-size:28px;margin-top:6px}
+.chip{display:inline-block;background:var(--acc);color:#1b1600;border-radius:20px;padding:2px 12px;font-weight:900;font-size:13px}
+.q{font-size:19px;font-weight:900;margin:10px 0 8px;line-height:1.35}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{min-height:58px;border-radius:14px;border:2px solid var(--line);background:transparent;font-weight:900;font-size:17px;padding:8px;box-shadow:0 3px 0 var(--line)}
+.opts button.r{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.w{background:var(--red);border-color:var(--red);color:#fff}
+.fb{font-weight:900;min-height:24px;margin:12px 0 0}
+.board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;background:linear-gradient(#13233d,#08111f);color:#fff;border-radius:14px;padding:10px 14px;margin:8px 0 10px;text-align:center;font-weight:900;font-size:14px;box-shadow:inset 0 0 0 2px #24395c}
+.board b{font-family:Teko,sans-serif;font-size:50px;line-height:1;color:var(--acc);font-weight:600}
+.log{list-style:none;padding:0;margin:8px 0}.log li{padding:5px 0;border-bottom:1px solid var(--line);font-weight:800}
+.log .us{color:var(--ok)}.log .th{color:var(--red)}
+.mut{color:var(--mut)}
+</style>
+<section id="play" class="scr">
+  <canvas id="cv"></canvas>
+  <div class="hud"><button id="quit" aria-label="Kilépés">✕</button><b id="htitle"></b><span id="hinfo"></span></div>
+</section>
+<div id="intro" class="ov"></div>
+<div id="modal" class="ov"><div class="card" id="mbody"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}};
+function shade(h,a){const n=parseInt(h.slice(1),16),f=v=>clamp(Math.round(a<0?v*(1+a):v+(255-v)*a),0,255);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+
+const SK={pass:'Passz',drib:'Csel',speed:'Futás',shot:'Lövés',stam:'Kondíció'};
+const P={
+ szobo:{name:'Szoboszlai',num:8,team:'Liverpool',shirt:'#c8102e',trim:'#ffffff',short:'#c8102e',sock:'#c8102e',numc:'#ffffff',hair:'#5a3a1e',skin:'#f1c4a4',hs:'wavy',boot:'#f4f4f4',st:{pass:30,drib:22,speed:20,shot:28,stam:22},tag:'Passzok és szabadrúgások mestere'},
+ haaland:{name:'Haaland',num:9,team:'Manchester City',shirt:'#6cabdd',trim:'#ffffff',short:'#ffffff',sock:'#6cabdd',numc:'#1c2c5b',hair:'#ecd087',skin:'#f6d3b6',hs:'tied',boot:'#ffd21f',st:{pass:18,drib:20,speed:24,shot:32,stam:28},tag:'Gólgép, bírja a strapát'},
+ mbappe:{name:'Mbappé',num:10,team:'Real Madrid',shirt:'#ffffff',trim:'#c9a227',short:'#ffffff',sock:'#ffffff',numc:'#1c2c5b',hair:'#161616',skin:'#8a5636',hs:'buzz',boot:'#ff7a00',st:{pass:22,drib:28,speed:32,shot:24,stam:20},tag:'Villámgyors cselgép'}
+};
+const SKINS=['#f1c9a5','#e0b48e','#a8724f','#6e4630','#f6d7bd'],HAIRS=['#2b1d12','#6b4a2b','#d9b56f','#141414','#8a3b1c'],HSS=['spiky','bald','afro','mohawk','side','buzz'];
+const DEF={shirt:'#26282d',trim:'#f5c400',short:'#26282d',sock:'#26282d',numc:'#f5c400',boot:'#f5c400'};
+const dv=(i,num)=>({...DEF,skin:SKINS[i%5],hair:HAIRS[(i+2)%5],hs:HSS[i%6],beard:i%3===1,mst:i%4===2,mad:1,num});
+const GK={shirt:'#c6f000',trim:'#151515',short:'#151515',sock:'#c6f000',numc:'#151515',skin:'#eac19c',hair:'#4a3020',hs:'side',glove:'#ffffff',boot:'#151515',mad:1,num:1};
+const OPP=['Villám SE','Kék Sasok','Tornádó FC','Vasököl United','Északi Farkasok','Aranycsikók'];
+const ICO={
+ drib:'<path d="M5 19 8 9l3 10M13 19l3-10 3 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="5" r="2.2" fill="currentColor"/>',
+ pass:'<circle cx="5" cy="17" r="2.5" fill="currentColor"/><circle cx="19" cy="7" r="2.5" fill="currentColor"/><path d="M7.5 15.5 16 9m0 0h-4m4 0v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ fk:'<rect x="4" y="9" width="3" height="10" rx="1.5" fill="currentColor"/><rect x="8.5" y="9" width="3" height="10" rx="1.5" fill="currentColor"/><path d="M13 19c3-3 6-8 5-14" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2.5"/><circle cx="18" cy="5" r="2" fill="currentColor"/>',
+ pen:'<path d="M3 17V6h18v11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 9h12M6 12h12M9 6v11M15 6v11" stroke="currentColor" stroke-width=".8" opacity=".6"/><circle cx="12" cy="20" r="2" fill="currentColor"/>',
+ sprint:'<path d="M3 8h6M2 12h6M4 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 9 0 3 2 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',
+ stam:'<path d="M12 20s-8-5-8-11a4.2 4.2 0 0 1 8-1.8A4.2 4.2 0 0 1 20 9c0 6-8 11-8 11Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 12h3l1.5-2.5 2 5 1.5-2.5H18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+};
+const EFF={drib:'Minél több a Csel pontod, annál lassabban érkeznek a védők, és annál fürgébben váltasz sávot.',pass:'Minél több a Passz pontod, annál több időd van megtalálni a szabad társat.',shot:'Minél több a Lövés pontod, annál pontosabb és erősebb a lövésed, és annál nehezebben ér oda a kapus.',speed:'Minél több a Futás pontod, annál nagyobbat gyorsulsz minden lépéssel.',stam:'Minél több a Kondíció pontod, annál szélesebb a zöld zóna, és annál lassabban emelkedik a pulzusod.'};
+const TR=[
+ {k:'drib',g:'drib',o:{},n:'Labdavezetés',s:'drib',how:'Vezesd a labdát, és kerüld ki a szembejövő védőket! Húzd az ujjad balra vagy jobbra, vagy koppints a képernyő bal / jobb felére.'},
+ {k:'pass',g:'pass',o:{rounds:8},n:'Passzgyakorlat',s:'pass',how:'Koppints arra a csapattársra, akihez szabad az út – akit NEM takar védő. Siess, fut az idő!'},
+ {k:'fk',g:'shot',o:{shots:5},n:'Szabadrúgás',s:'shot',how:'Pöccints a labdától felfelé. Az irány csak nagyjából dönti el, merre megy! A pöccintés gyorsasága az erő: lassan gyenge és lapos, gyorsan erős és magas – túl gyorsan a kapu fölé száll. Ha ívesen húzod, a labda csavarodik a sorfal mellett.'},
+ {k:'pen',g:'shot',o:{shots:5,pen:1},n:'Tizenegyes',s:'shot',how:'Pöccints a kapu felé! Az irány csak nagyjából pontos, a gyorsaság adja az erőt. A gyenge lövést a kapus könnyen megfogja, a túl erős a kapu fölé megy.'},
+ {k:'sprint',g:'sprint',o:{},n:'Sprint a labdáért',s:'speed',how:'Ki ér előbb a labdához? Koppints FELVÁLTVA a képernyő bal és jobb felére minél gyorsabban! Ha kétszer ugyanazzal lépsz, megbotlasz.'},
+ {k:'stam',g:'stam',o:{dur:25},n:'Állóképesség',s:'stam',how:'Futás a pálya mentén. Tartsd nyomva az ujjad a futáshoz, engedd el, hogy pihenj. A zöld pulzuszónában vagy a leggyorsabb, a pirosban kifulladsz!'}
+];
+const MATCH=[
+ {min:9,g:'pass',o:{rounds:4},s:'pass',t:'Építkezés',d:'Járasd a labdát! 4 passzból legalább 3 jusson el a társadhoz.',win:'Szép összjáték, gólpassz – GÓL!',how:'Koppints a szabad csapattársra!'},
+ {min:23,g:'drib',o:{dur:14,lives:1},s:'drib',t:'Szóló a szélen',d:'14 másodpercig ne veszítsd el a labdát, és cselezz ki legalább 7 védőt!',win:'Mindenkit kicseleztél – GÓL!',how:'Egy életed van! Húzd az ujjad balra / jobbra.'},
+ {min:38,g:'shot',o:{shots:1},s:'shot',t:'Szabadrúgás',d:'Egy lövésed van. Csavard a sorfal mellett, vagy emeld át rajta!',win:'Csavart lövés a sarokba – GÓL!',how:'Pöccints: irány + erő. Íves húzással csavarsz.'},
+ {min:56,g:'sprint',o:{},s:'speed',t:'Kontratámadás',d:'Érj oda a labdához a védők előtt!',win:'Mindenkit lefutottál – GÓL!',how:'Felváltva bal és jobb, minél gyorsabban!'},
+ {min:74,g:'stam',o:{dur:15},s:'stam',def:1,t:'Fáradt percek',d:'Bírd a tempót 15 másodpercig, különben gólt kapunk!',how:'Nyomva tartva futsz, elengedve pihensz. Maradj a zöldben!'},
+ {min:89,g:'shot',o:{shots:1,pen:1},s:'shot',t:'Tizenegyes!',d:'Az utolsó percben büntetőt kapunk. Most dől el minden!',win:'Higgadt büntető – GÓL!',how:'Pöccints a kapu felé – ne túl lassan, ne túl gyorsan!'}
+];
+
+/* ---------- kérdések ---------- */
+const KB={
+1:[['Természet','Hány lába van egy póknak?','8',['6','4','10']],['Természet','Melyik évszakban hullanak le a fák levelei?','Ősszel',['Tavasszal','Nyáron','Télen']],['Általános','Milyen színt kapsz, ha összekevered a kéket és a sárgát?','Zöld',['Lila','Narancs','Barna']],['Természet','Melyik állat tojik tojást?','Tyúk',['Kutya','Macska','Ló']],['Általános','Hány perc egy óra?','60',['100','30','24']],['Általános','Hány nap van egy héten?','7',['5','10','6']],['Általános','Mi Magyarország fővárosa?','Budapest',['Debrecen','Szeged','Pécs']],['Természet','Melyik bolygón élünk?','A Földön',['A Marson','A Holdon','A Napon']],['Természet','Mit eszik legszívesebben a tehén?','Füvet',['Halat','Húst','Csokit']],['Általános','Hány játékos van egy focicsapatból egyszerre a pályán?','11',['9','7','12']],['Természet','Mi esik télen, ami fehér és hideg?','Hó',['Homok','Levél','Virágszirom']],['Természet','Melyik a legnagyobb állat ezek közül?','Elefánt',['Egér','Nyúl','Kutya']],['Természet','Mivel lélegzik a hal a víz alatt?','Kopoltyúval',['Orral','Fülével','Uszonyával']],['Általános','Ki foghatja meg kézzel a labdát a saját tizenhatosán belül?','A kapus',['A csatár','A bíró','Az edző']],['Természet','Melyik gyümölcs sárga és hajlott?','Banán',['Alma','Szilva','Cseresznye']]],
+2:[['Általános','Melyik folyó folyik át Budapesten?','Duna',['Tisza','Rába','Dráva']],['Természet','Hány fokon fagy meg a víz?','0 °C-on',['10 °C-on','−20 °C-on','100 °C-on']],['Természet','Melyik a legnagyobb bolygó a Naprendszerben?','Jupiter',['Mars','Föld','Vénusz']],['Természet','Melyik szervünk pumpálja a vért?','A szív',['A tüdő','A gyomor','A máj']],['Természet','Milyen gázt termelnek a növények, amit mi belélegzünk?','Oxigént',['Szén-dioxidot','Héliumot','Füstöt']],['Általános','Melyik ország fővárosa Párizs?','Franciaország',['Olaszország','Spanyolország','Belgium']],['Általános','Melyik ország válogatottjában játszik Haaland?','Norvégia',['Svédország','Dánia','Németország']],['Általános','Hány percig tart egy rendes focimeccs hosszabbítás nélkül?','90',['60','80','120']],['Általános','Melyik Magyarország legnagyobb tava?','Balaton',['Velencei-tó','Fertő-tó','Tisza-tó']],['Természet','Melyik emlős tud repülni?','Denevér',['Mókus','Sün','Vakond']],['Természet','Mi kering a Föld körül?','A Hold',['A Nap','A Mars','A Jupiter']],['Természet','Melyik állat gerinces?','Béka',['Giliszta','Csiga','Pók']],['Természet','Hány fokon forr a víz a tenger szintjén?','100 °C-on',['50 °C-on','80 °C-on','200 °C-on']],['Általános','Melyik ország fővárosa Oslo?','Norvégia',['Finnország','Izland','Hollandia']],['Általános','Melyik ország válogatottjának csapatkapitánya Szoboszlai Dominik?','Magyarország',['Ausztria','Szlovákia','Horvátország']]],
+3:[['Természet','Melyik gáz van a legnagyobb arányban a levegőben?','Nitrogén',['Oxigén','Szén-dioxid','Argon']],['Általános','Melyik évben győzte le az Aranycsapat 6:3-ra Angliát a Wembleyben?','1953',['1938','1966','1954']],['Természet','Mi a víz kémiai képlete?','H₂O',['CO₂','O₂','NaCl']],['Természet','Körülbelül hány csontból áll egy felnőtt ember csontváza?','206',['106','306','520']],['Természet','Melyik a Naprendszer legkisebb bolygója?','Merkúr',['Mars','Vénusz','Neptunusz']],['Természet','Melyik sejtalkotót nevezik a sejt „erőművének”?','Mitokondrium',['Sejtmag','Riboszóma','Sejtfal']],['Általános','Ki írta a Toldit?','Arany János',['Petőfi Sándor','Jókai Mór','Ady Endre']],['Természet','Körülbelül mekkora a fény sebessége?','300 000 km/s',['300 km/s','3 000 km/s','30 000 km/h']],['Általános','Melyik a Föld legnagyobb óceánja?','Csendes-óceán',['Atlanti-óceán','Indiai-óceán','Jeges-tenger']],['Természet','Melyik vitamin termelődik a bőrünkben napfény hatására?','D-vitamin',['C-vitamin','A-vitamin','B12-vitamin']],['Általános','Melyik három ország rendezte közösen a 2026-os foci-vb-t?','USA, Kanada, Mexikó',['Brazília, Argentína, Chile','Spanyolország, Portugália, Marokkó','Anglia, Skócia, Írország']],['Általános','Ki volt az Aranycsapat legendás csatára és csapatkapitánya?','Puskás Ferenc',['Albert Flórián','Détári Lajos','Bene Ferenc']],['Természet','Mi a Föld legmagasabb hegycsúcsa?','Mount Everest',['Mont Blanc','Kilimandzsáró','Kékes']],['Általános','Mit mond ki Pitagorasz tétele derékszögű háromszögre?','a² + b² = c²',['a + b = c','a · b = c²','a² − b² = c']],['Természet','Melyik bolygót nevezik „vörös bolygónak”?','Mars',['Jupiter','Szaturnusz','Uránusz']]]
+};
+const pools={};
+function near(a,sp){const s=new Set();let g=0;while(s.size<3&&g<200){g++;const d=a+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*sp));if(d>=0&&d!==a)s.add(d)}return [...s]}
+function mathQ(l){
+ const nm=P[S.p].name;let q,a,sp=3,u='';const t=rnd(0,2);
+ if(l===1){
+  if(t===0){const x=rnd(2,9),y=rnd(2,9);q=`${nm} az edzésen ${x} lövést adott le, aztán még ${y} darabot. Hány lövés volt összesen?`;a=x+y}
+  else if(t===1){const x=rnd(10,20),y=rnd(2,9);q=`A zsákban ${x} labda volt, ${y} elgurult. Hány labda maradt?`;a=x-y}
+  else{const x=rnd(3,12),y=rnd(2,8);q=`Mennyi ${x} + ${y}?`;a=x+y}
+ }else if(l===2){
+  if(t===0){const x=rnd(2,9);q=`${x} csapat van a tornán, mindegyikben 11 játékos. Hány játékos ez összesen?`;a=11*x;sp=11}
+  else if(t===1){const x=rnd(2,9),y=rnd(2,9);q=`${x*y} labdát ${x} gyerek között osztunk el egyenlően. Hány labda jut egy gyereknek?`;a=y}
+  else{const x=rnd(12,89)*10,y=rnd(11,99);q=`A lelátón ${x} néző ült, majd jött még ${y}. Hányan vannak most?`;a=x+y;sp=10}
+ }else{
+  if(t===0){const k=rnd(2,18);q=`20 lövésből ${k} lett gól. Hány százalékos volt a pontosság?`;a=k*5;sp=10;u='%'}
+  else if(t===1){const x=rnd(2,12),b=rnd(3,20);q=`Oldd meg: 3x + ${b} = ${3*x+b}. Mennyi x?`;a=x}
+  else{const x=rnd(18,22)*5,y=rnd(12,14)*5;q=`Egy focipálya ${x} m hosszú és ${y} m széles. Mekkora a területe?`;a=x*y;sp=400;u=' m²'}
+ }
+ const f=v=>v+u;return {c:'Matek',q,a:f(a),opts:shuffle([f(a),...near(a,sp).map(f)])};
+}
+function knowQ(l){const b=KB[l];if(!pools[l]||!pools[l].length)pools[l]=shuffle(b.map((_,i)=>i));const it=b[pools[l].pop()];return {c:it[0],q:it[1],a:it[2],opts:shuffle([it[2],...it[3]])}}
+let qn=0;const nextQ=()=>(++qn%2)?mathQ(lvl()):knowQ(lvl());
+
+/* ---------- állapot ---------- */
+let S=null;
+const KEY='focisuli-v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.p&&P[v.p])return v}catch(e){}return null}
+const lvlOf=age=>age<=8?1:age<=11?2:3;
+const lvl=()=>lvlOf(S.age);
+const diff=()=>0.75+0.15*(lvl()-1)+Math.min(0.9,(S.day-1)*0.1);
+const dayX=()=>Math.min(10,S.day-1);
+const sf=k=>S.st[k]/100;
+const oppStr=()=>Math.min(95,28+S.day*7);
+const ovrOf=()=>Math.round(Object.values(S.st).reduce((a,b)=>a+b,0)/5);
+const kit=()=>P[S.p];
+function addStat(k,n){S.st[k]=clamp(S.st[k]+n,1,99)}
+
+/* ---------- rajzelemek (rajzfilmes stílus) ---------- */
+const INK='#151515';
+function poly(c,pts){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()}
+function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)}
+function fs(c,col){c.fillStyle=col;c.fill();c.stroke()}
+function el(c,x,y,rx,ry,col){c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);fs(c,col)}
+function limb(c,pts,w,col){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=w+3.2;c.strokeStyle=INK;c.stroke();c.lineWidth=w;c.strokeStyle=col;c.stroke();c.lineWidth=2.6;c.strokeStyle=INK}
+function fist(c,x,y,k,r=4.8){el(c,x,y,r,r*.92,k.glove||k.skin);if(!k.glove){c.lineWidth=1.4;c.beginPath();c.moveTo(x-r*.5,y-r*.15);c.lineTo(x+r*.5,y-r*.15);c.stroke();c.lineWidth=2.6}}
+/* fej: középpont (0,-125) */
+function hairBehind(c,k,back){
+ c.fillStyle=k.hair;
+ if(k.hs==='afro'){c.beginPath();c.arc(0,-129,19,0,7);fs(c,k.hair)}
+ if(k.hs==='wavy'){for(let a=-200;a<=20;a+=27){const r=a*Math.PI/180;c.beginPath();c.arc(Math.cos(r)*12.5,-127+Math.sin(r)*13.5,6.6,0,7);fs(c,k.hair)}}
+ if(k.hs==='tied'&&!back){c.beginPath();c.arc(0,-142,6,0,7);fs(c,k.hair)}
+}
+function hairTop(c,k,back){
+ const h=k.hair;c.fillStyle=h;
+ if(back){
+  if(k.hs==='bald')return;
+  if(k.hs==='mohawk'){rr(c,-3.5,-141,7,26,3);fs(c,h);return}
+  c.beginPath();c.ellipse(0,-126,12.6,14.6,0,0,7);c.globalAlpha=k.hs==='buzz'?.85:1;fs(c,h);c.globalAlpha=1;
+  if(k.hs==='tied'){c.beginPath();c.arc(0,-138,6.2,0,7);fs(c,h);c.fillStyle='#222';c.fillRect(-4,-133.5,8,2.4)}
+  if(k.hs==='wavy'){c.lineWidth=1.6;for(let i=-1;i<=1;i++){c.beginPath();c.arc(i*5,-122,4,.2,Math.PI-.2);c.stroke()}c.lineWidth=2.6}
+  return}
+ c.beginPath();
+ switch(k.hs){
+  case 'wavy':c.moveTo(-12.5,-122);c.quadraticCurveTo(-14,-140,0,-141);c.quadraticCurveTo(14,-140,12.5,-122);c.quadraticCurveTo(11,-131,7,-131);c.quadraticCurveTo(4,-135,0,-131.5);c.quadraticCurveTo(-4,-135,-7,-131);c.quadraticCurveTo(-11,-131,-12.5,-122);break;
+  case 'tied':c.moveTo(-12.4,-121);c.quadraticCurveTo(-14,-140,0,-140.5);c.quadraticCurveTo(14,-140,12.4,-121);c.quadraticCurveTo(11,-131,1,-133);c.quadraticCurveTo(-9,-132,-12.4,-121);break;
+  case 'buzz':c.moveTo(-11.6,-128);c.quadraticCurveTo(-11,-139.6,0,-139.8);c.quadraticCurveTo(11,-139.6,11.6,-128);c.quadraticCurveTo(6,-132.5,0,-132.5);c.quadraticCurveTo(-6,-132.5,-11.6,-128);break;
+  case 'spiky':c.moveTo(-12,-128);[[-11,-146],[-6,-134],[-3,-149],[1,-135],[5,-148],[7,-134],[12,-144]].forEach(p=>c.lineTo(p[0],p[1]));c.lineTo(12,-128);c.quadraticCurveTo(0,-134,-12,-128);break;
+  case 'mohawk':c.moveTo(-4,-131);[[-5,-146],[-1,-139],[0,-150],[2,-139],[5,-146]].forEach(p=>c.lineTo(p[0],p[1]));c.lineTo(4,-131);break;
+  case 'side':c.moveTo(-12,-124);c.quadraticCurveTo(-13,-141,2,-141);c.quadraticCurveTo(14,-140,12.3,-124);c.quadraticCurveTo(10,-134,-3,-132);c.quadraticCurveTo(-9,-131,-12,-124);break;
+  case 'afro':c.moveTo(-12,-126);c.quadraticCurveTo(0,-136,12,-126);c.lineTo(12,-131);c.quadraticCurveTo(0,-140,-12,-131);break;
+  case 'bald':c.fillStyle='rgba(255,255,255,.55)';c.ellipse(-4,-135,3.5,1.6,-.4,0,7);c.fill();return;
+ }
+ c.closePath();fs(c,h);
+}
+function face(c,k){
+ if(k.beard){c.beginPath();c.moveTo(-12,-125);c.quadraticCurveTo(-12,-104,0,-103.5);c.quadraticCurveTo(12,-104,12,-125);c.lineTo(10,-121);c.quadraticCurveTo(0,-113,-10,-121);c.closePath();fs(c,k.hair)}
+ c.lineWidth=2;el(c,-4.6,-130,4.3,5.3,'#fff');el(c,4.6,-130,4.3,5.3,'#fff');
+ c.fillStyle=INK;c.beginPath();c.arc(-3.4,-129.4,2,0,7);c.arc(5.8,-129.4,2,0,7);c.fill();
+ c.lineWidth=2.8;c.beginPath();c.moveTo(-9,k.mad?-138:-137);c.lineTo(-1.6,k.mad?-135.5:-137.5);c.moveTo(1.6,k.mad?-135.5:-137.5);c.lineTo(9,k.mad?-138:-137);c.stroke();
+ c.lineWidth=2;el(c,1.2,-123,3.8,4.4,k.skin);
+ if(k.mst){c.beginPath();c.moveTo(-7,-117.5);c.quadraticCurveTo(0,-122,7,-117.5);c.quadraticCurveTo(0,-119,-7,-117.5);fs(c,k.hair)}
+ c.lineWidth=2.3;c.beginPath();c.moveTo(-8.6,-117.6);c.quadraticCurveTo(0,-115.4,8.6,-117.6);c.quadraticCurveTo(7.4,-107.2,0,-106.8);c.quadraticCurveTo(-7.4,-107.2,-8.6,-117.6);c.closePath();fs(c,'#fff');
+ c.lineWidth=1.2;c.beginPath();c.moveTo(-7.6,-112.6);c.quadraticCurveTo(0,-111,7.6,-112.6);[-4,0,4].forEach(x=>{c.moveTo(x,-116.4);c.lineTo(x,-108)});c.stroke();c.lineWidth=2.6;
+}
+function fig(c,x,y,h,k,o={}){
+ const u=h/150;c.save();c.translate(x,y);if(o.tilt)c.rotate(o.tilt);c.scale(u,u);
+ c.lineJoin='round';c.lineCap='round';c.lineWidth=2.6;c.strokeStyle=INK;
+ c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(0,0,25,6,0,0,7);c.fill();
+ const ph=o.run||0,bob=o.run?Math.abs(Math.sin(ph))*2.2:0,lift=[Math.max(0,Math.sin(ph))*9,Math.max(0,-Math.sin(ph))*9];
+ [-1,1].forEach((d,i)=>{const lx=d*7.5,l=lift[i];
+  limb(c,[[lx,-50],[lx,-34-l]],5.6,k.skin);
+  rr(c,lx-3.8,-36-l,7.6,28,2.5);fs(c,k.sock);c.fillStyle=k.trim;c.fillRect(lx-3.8,-33-l,7.6,1.8);c.fillRect(lx-3.8,-29.5-l,7.6,1.8);
+  c.beginPath();c.moveTo(lx-5,-9-l);c.quadraticCurveTo(lx-6,-1-l,lx+d*1,-1-l);c.lineTo(lx+d*10,-1-l);c.quadraticCurveTo(lx+d*11,-7-l,lx+5*d,-9-l);c.closePath();fs(c,k.boot||'#f4f4f4');
+  c.fillStyle=INK;c.fillRect(lx-2,-1-l,2.4,2.4);c.fillRect(lx+d*5,-1-l,2.4,2.4)});
+ c.translate(0,-bob);
+ poly(c,[[-15,-63],[15,-63],[18.5,-46],[2.5,-46],[0,-50],[-2.5,-46],[-18.5,-46]]);fs(c,k.short);
+ c.strokeStyle=k.trim;c.lineWidth=2;c.beginPath();c.moveTo(-15.6,-61);c.lineTo(-17.8,-48);c.moveTo(15.6,-61);c.lineTo(17.8,-48);c.stroke();c.strokeStyle=INK;c.lineWidth=2.6;
+ const sw=Math.sin(ph)*7;
+ if(o.fist){limb(c,[[-20,-90],[-32,-95],[-31,-112]],6,k.skin);fist(c,-31,-116,k,5.4)}
+ else{limb(c,[[-22,-88],[-31,-74+sw*.4],[-30,-60+sw]],5.6,k.skin);fist(c,-30,-57+sw,k)}
+ limb(c,[[22,-88],[31,-74-sw*.4],[30,-60-sw]],5.6,k.skin);fist(c,30,-57-sw,k);
+ const tp=[[-6,-97],[-20,-95],[-28.5,-84.5],[-21.5,-79],[-19,-82],[-12.5,-61],[12.5,-61],[19,-82],[21.5,-79],[28.5,-84.5],[20,-95],[6,-97]];
+ poly(c,tp);c.fillStyle=k.shirt;c.fill();
+ c.save();poly(c,tp);c.clip();c.fillStyle='rgba(0,0,0,.13)';c.fillRect(9,-100,22,42);c.fillStyle='rgba(255,255,255,.13)';c.fillRect(-30,-100,10,42);c.restore();
+ poly(c,tp);c.stroke();
+ c.strokeStyle=k.trim;c.lineWidth=2.2;c.beginPath();c.moveTo(-27.5,-83.5);c.lineTo(-21.8,-79.5);c.moveTo(27.5,-83.5);c.lineTo(21.8,-79.5);c.moveTo(-20,-95);c.lineTo(-27,-86);c.moveTo(20,-95);c.lineTo(27,-86);c.stroke();
+ c.lineWidth=2.6;c.beginPath();if(o.back){c.moveTo(-6,-97);c.quadraticCurveTo(0,-94,6,-97)}else{c.moveTo(-6,-97);c.lineTo(0,-89);c.lineTo(6,-97)}c.stroke();c.strokeStyle=INK;
+ const num=o.num??k.num;c.textAlign='center';c.textBaseline='middle';
+ if(o.back){c.fillStyle=k.numc;c.font='900 5.8px Nunito,sans-serif';c.fillText(String(o.name??k.name??'').toUpperCase().slice(0,11),0,-89);c.font='600 27px Teko,sans-serif';c.lineWidth=1;c.strokeStyle='rgba(0,0,0,.45)';c.strokeText(num,0,-72);c.fillText(num,0,-72);c.lineWidth=2.6;c.strokeStyle=INK}
+ else if(num!==undefined){c.fillStyle=k.numc;c.font='600 15px Teko,sans-serif';c.fillText(num,0,-77)}
+ if(k.band){c.save();c.translate(24.5,-86);c.rotate(.5);rr(c,-4.5,-4,9,8,1.5);fs(c,'#e9ff3a');c.fillStyle=INK;c.font='900 6px Nunito,sans-serif';c.fillText('C',0,.5);c.restore()}
+ limb(c,[[0,-95],[0,-112]],6.4,k.skin);
+ hairBehind(c,k,o.back);
+ el(c,-12.2,-124,2.6,3.8,k.skin);el(c,12.2,-124,2.6,3.8,k.skin);
+ c.beginPath();c.ellipse(0,-125,12.2,14.6,0,0,7);fs(c,k.skin);
+ if(!o.back)face(c,k);
+ hairTop(c,k,o.back);
+ c.restore();
+}
+function side(c,x,y,h,k,ph){
+ const u=h/150;c.save();c.translate(x,y);c.scale(u,u);c.lineJoin='round';c.lineCap='round';c.lineWidth=2.6;c.strokeStyle=INK;
+ c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(0,0,22,5,0,0,7);c.fill();
+ const legP=a=>{const th=Math.sin(a)*.85,kn=Math.max(0,Math.cos(a))*1.2+.12,hx=0,hy=-50,kx=hx+Math.sin(th)*22,ky=hy+Math.cos(th)*22,an=th-kn,fx=kx+Math.sin(an)*24,fy=ky+Math.cos(an)*24;return{kx,ky,fx,fy,an}};
+ const leg=(a,dark)=>{const p=legP(a);limb(c,[[0,-50],[p.kx,p.ky]],5.8,dark?shade(k.skin,-.12):k.skin);limb(c,[[p.kx,p.ky],[p.fx,p.fy]],6.6,dark?shade(k.sock,-.15):k.sock);
+  c.save();c.translate(p.fx,p.fy);c.rotate(-p.an*.3);c.beginPath();c.moveTo(-4,-4);c.lineTo(10,-3);c.quadraticCurveTo(12,2,8,3);c.lineTo(-5,3);c.closePath();fs(c,k.boot||'#f4f4f4');c.restore()};
+ const arm=(a,dark)=>{const s=Math.sin(a)*.9,ex=2+Math.sin(s)*15,ey=-92+Math.cos(s)*15,fx=ex+Math.sin(s-1.2)*13,fy=ey+Math.cos(s-1.2)*13;limb(c,[[2,-92],[ex,ey],[fx,fy]],5.4,dark?shade(k.skin,-.12):k.skin);fist(c,fx,fy,k,4.2)};
+ arm(ph+Math.PI,1);leg(ph+Math.PI,1);
+ c.save();c.rotate(.14);
+ rr(c,-10.5,-63,21,17,4);fs(c,k.short);c.fillStyle=k.trim;c.fillRect(-10.5,-60,21,2);
+ rr(c,-11,-97,22,37,7);c.fillStyle=k.shirt;c.fill();c.stroke();
+ c.fillStyle=k.numc;c.textAlign='center';c.textBaseline='middle';c.font='600 16px Teko,sans-serif';c.fillText(k.num??'',-1,-78);
+ limb(c,[[3,-95],[7,-111]],6.2,k.skin);
+ if(k.hs==='afro'){c.beginPath();c.arc(3,-129,18,0,7);fs(c,k.hair)}
+ if(k.hs==='tied'){c.beginPath();c.arc(-6,-136,5.6,0,7);fs(c,k.hair)}
+ c.beginPath();c.ellipse(7,-124,12,14,0,0,7);fs(c,k.skin);el(c,1.5,-124,2.6,3.8,k.skin);
+ c.lineWidth=2;el(c,12.5,-130,3.5,4.8,'#fff');c.fillStyle=INK;c.beginPath();c.arc(14,-129.5,1.9,0,7);c.fill();
+ c.lineWidth=2.8;c.beginPath();c.moveTo(9,-137);c.lineTo(16,-136.5);c.stroke();
+ c.lineWidth=2;el(c,19.5,-123,5,4.2,k.skin);
+ c.lineWidth=2.2;c.beginPath();c.moveTo(9.5,-117.6);c.quadraticCurveTo(15,-116,19.5,-117.6);c.quadraticCurveTo(18.6,-109,13,-108.4);c.quadraticCurveTo(9.4,-110,9.5,-117.6);c.closePath();fs(c,'#fff');
+ c.lineWidth=1.2;c.beginPath();c.moveTo(10,-113);c.lineTo(18.8,-113);c.stroke();c.lineWidth=2.6;
+ if(k.hs!=='bald'&&k.hs!=='mohawk'){c.beginPath();c.moveTo(-5,-117);c.quadraticCurveTo(-7,-140,8,-140.5);c.quadraticCurveTo(19,-140,19,-131);c.quadraticCurveTo(13,-133,10,-130);c.quadraticCurveTo(4,-128,1.5,-121);c.quadraticCurveTo(-1.5,-117,-5,-117);c.closePath();c.globalAlpha=k.hs==='buzz'?.9:1;fs(c,k.hair);c.globalAlpha=1;
+  if(k.hs==='wavy')for(let i=0;i<4;i++){c.beginPath();c.arc(-3+i*6,-139+Math.abs(i-1.5)*1.2,4.6,Math.PI,0);fs(c,k.hair)}
+  if(k.hs==='spiky')for(let i=0;i<4;i++){poly(c,[[-4+i*6,-138],[-1+i*6,-148],[2+i*6,-138]]);fs(c,k.hair)}}
+ if(k.hs==='mohawk'){poly(c,[[-2,-131],[2,-147],[8,-141],[13,-145],[14,-136]]);fs(c,k.hair)}
+ c.restore();leg(ph,0);arm(ph,0);c.restore();
+}
+function tok(c,x,y,r,k,num,ang=0,sel=0){
+ c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(x+3,y+4,r*1.15,r*.8,0,0,7);c.fill();
+ c.save();c.translate(x,y);c.rotate(ang);c.lineWidth=2.4;c.strokeStyle=INK;c.lineJoin='round';
+ [-1,1].forEach(d=>el(c,d*r*1.02,-r*.05,r*.25,r*.36,k.skin));
+ el(c,0,0,r,r*.68,k.shirt);
+ c.fillStyle=k.numc;c.font=`600 ${r*.66}px Teko,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(num,0,r*.36);
+ el(c,0,-r*.16,r*.44,r*.44,k.hs==='bald'?k.skin:k.hair);
+ if(k.hs==='tied'){el(c,0,r*.12,r*.16,r*.16,k.hair)}
+ c.restore();
+ if(sel){c.strokeStyle='#ffd21f';c.lineWidth=3.5;c.beginPath();c.arc(x,y,r*1.45,0,7);c.stroke()}
+}
+function pent(c,x,y,r,a){c.beginPath();for(let i=0;i<5;i++){const t=a+i*Math.PI*2/5;c.lineTo(x+Math.cos(t)*r,y+Math.sin(t)*r)}c.closePath();c.fill()}
+function ballAt(c,x,y,r,rot=0){
+ r=Math.max(1.6,r);c.save();c.translate(x,y);
+ c.fillStyle='#fff';c.beginPath();c.arc(0,0,r,0,7);c.fill();
+ if(r>3.5){c.save();c.clip();c.rotate(rot);c.fillStyle=INK;pent(c,0,0,r*.36,-Math.PI/2);for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5+Math.PI/5;pent(c,Math.cos(t)*r*.98,Math.sin(t)*r*.98,r*.33,t)}c.restore()}
+ c.strokeStyle=INK;c.lineWidth=Math.max(1,r*.16);c.beginPath();c.arc(0,0,r,0,7);c.stroke();
+ c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.ellipse(-r*.35,-r*.4,r*.22,r*.13,-.6,0,7);c.fill();
+ c.restore();
+}
+/* nappali rajzfilm-stadion, gyorsítótárazva */
+const STC={};
+function stadium(w,h){
+ w=Math.round(w);h=Math.max(30,Math.round(h));const key=w+'x'+h;if(STC[key])return STC[key];
+ const d=Math.min(2,devicePixelRatio||1),cv2=document.createElement('canvas');cv2.width=w*d;cv2.height=h*d;const c=cv2.getContext('2d');c.scale(d,d);
+ let sd=11;const sr=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const sky=c.createLinearGradient(0,0,0,h*.6);sky.addColorStop(0,'#4fb3f0');sky.addColorStop(1,'#9fd8fa');c.fillStyle=sky;c.fillRect(0,0,w,h);
+ c.fillStyle='#fdfaf2';for(let i=0;i<3;i++){const cx0=w*(.15+i*.36)+sr()*30,cy0=h*(.08+sr()*.1),s=Math.max(10,h*.06);[[0,0,1],[s*1.1,-s*.4,1.2],[s*2.3,0,.9],[s*1.2,s*.25,1]].forEach(([a,b,m])=>{c.beginPath();c.ellipse(cx0+a,cy0+b,s*m,s*.62*m,0,0,7);c.fill()})}
+ const bH=Math.max(10,h*.12),sTop=h*.34,sBot=h-bH;
+ c.lineWidth=2;c.strokeStyle=INK;
+ poly(c,[[-5,sTop-h*.1],[w+5,sTop-h*.14],[w+5,sTop+2],[-5,sTop+2]]);c.fillStyle='#a9b1bb';c.fill();c.stroke();
+ poly(c,[[-5,sTop-h*.1],[w+5,sTop-h*.14],[w+5,sTop-h*.12],[-5,sTop-h*.08]]);c.fillStyle='#d3d9df';c.fill();
+ c.fillStyle='#b03a4f';c.fillRect(0,sTop,w,sBot-sTop);
+ const tiers=3;for(let t=1;t<tiers;t++){const y=sTop+(sBot-sTop)*t/tiers;c.fillStyle='#8f2c3f';c.fillRect(0,y-2,w,4)}
+ for(let x=w*.18;x<w;x+=w*.27){c.fillStyle='#8f2c3f';c.fillRect(x,sTop,3,sBot-sTop)}
+ const cols=['#f08a7b','#f6b36a','#f7d9a6','#e4637d','#9cc0f0','#ffffff','#f39c9c'];
+ for(let i=0;i<w*(sBot-sTop)/90;i++){const x=sr()*w,y=sTop+4+sr()*(sBot-sTop-8),r=1.6+sr()*3.2;c.globalAlpha=.55+sr()*.4;c.fillStyle=cols[(sr()*cols.length)|0];c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+ c.globalAlpha=1;c.beginPath();c.moveTo(0,sTop);c.lineTo(w,sTop);c.stroke();
+ const ads=[['FOCISULI','#ffd21f','#1b2a5c'],['EDZŐTÁBOR','#ffffff','#c8102e'],['GÓLKIRÁLY','#1b2a5c','#ffd21f'],['MECCSNAP','#ffffff','#2a7fd4'],['HAJRÁ!','#151515','#7ee08a']];
+ let ax=0,ai=0;const aw=Math.max(110,w/3.4);
+ while(ax<w){const a=ads[ai++%ads.length];c.fillStyle=a[2];c.fillRect(ax,sBot,aw-2,bH);c.fillStyle=a[1];c.font=`600 ${bH*.86}px Teko,sans-serif`;const tw=c.measureText(a[0]).width;if(tw>aw*.86)c.font=`600 ${bH*.86*aw*.86/tw}px Teko,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(a[0],ax+aw/2,sBot+bH*.58);ax+=aw}
+ c.beginPath();c.moveTo(0,sBot);c.lineTo(w,sBot);c.stroke();
+ return STC[key]=cv2;
+}
+
+/* ---------- vászon és motor ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0;
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+const hi=$('#hinfo');const info=t=>{if(hi.textContent!==t)hi.textContent=t};
+let G=null,raf=0,last=0,quitFn=null,FX=[],shake=0;
+function burst(x,y,n,cols,sp=240,up=180,life=1.2,sz=6){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=sp*(.3+Math.random()*.7);FX.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-up,l:life*(.6+Math.random()*.4),c:cols[i%cols.length],s:sz*(.6+Math.random()*.8),r:Math.random()*6})}}
+function fxStep(dt){for(const p of FX){p.l-=dt;p.vy+=520*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*9}FX=FX.filter(p=>p.l>0);for(const p of FX){cx.save();cx.globalAlpha=Math.min(1,p.l*2);cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}}
+function mk(g){g.ft=-1;g.msg='';g.finish=(res,msg)=>{if(g.ft>=0)return;g.res=res;g.msg=msg;g.ft=1.7};return g}
+function banner(t,sub){const y=H*.42;const gr=cx.createLinearGradient(0,y-50,0,y+50);gr.addColorStop(0,'rgba(5,12,25,.0)');gr.addColorStop(.25,'rgba(5,12,25,.78)');gr.addColorStop(.75,'rgba(5,12,25,.78)');gr.addColorStop(1,'rgba(5,12,25,0)');cx.fillStyle=gr;cx.fillRect(0,y-58,W,116);
+ cx.textAlign='center';cx.textBaseline='middle';cx.font=`600 ${Math.min(70,W/7.5)}px Teko,sans-serif`;cx.lineWidth=5;cx.strokeStyle='#0b1a33';cx.strokeText(t,W/2,y+(sub?-8:4));cx.fillStyle='#ffd21f';cx.fillText(t,W/2,y+(sub?-8:4));
+ if(sub){cx.font='800 15px Nunito,sans-serif';cx.fillStyle='#fff';cx.fillText(sub,W/2,y+30)}}
+function loop(ts){
+ const dt=Math.min(.05,(ts-last)/1000);last=ts;if(!G)return;
+ if(G.ft>=0){G.ft-=dt;if(G.ft<0){const r=G.res,f=G.endFn;stop();f(r);return}}else G.update(dt);
+ if(!G)return;cx.save();if(shake>0){shake-=dt;cx.translate((Math.random()-.5)*shake*28,(Math.random()-.5)*shake*28)}
+ cx.clearRect(-30,-30,W+60,H+60);G.draw();fxStep(dt);cx.restore();if(G.msg)banner(G.msg);
+ raf=requestAnimationFrame(loop);
+}
+function stop(){cancelAnimationFrame(raf);G=null;FX=[];shake=0}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function play(type,o,title,how){
+ return new Promise(res=>{
+  show('play');$('#htitle').textContent=title;info('');fit();
+  cx.drawImage(stadium(W,H*.5),0,0,W,H*.5);cx.fillStyle='#56b245';cx.fillRect(0,H*.5,W,H*.5);
+  const iv=$('#intro');iv.innerHTML=`<div class="card"><span class="chip">${esc(SK[o.sk]||'Edzés')}</span><h2>${esc(title)}</h2><p>${esc(how)}</p><p class="mut"><b>${S.day}. nap</b> – minden nappal nehezebb. ${esc(EFF[o.sk]||'')} Most: ${S.st[o.sk]||0} pont.</p><button class="big" id="istart">Start</button></div>`;iv.classList.add('on');
+  $('#istart').onclick=()=>{iv.classList.remove('on');fit();G=mk(GAMES[type](o));G.endFn=res;last=performance.now();raf=requestAnimationFrame(loop)};
+  quitFn=()=>{iv.classList.remove('on');stop();res({score:0,ok:false,quit:true})};
+ });
+}
+$('#quit').onclick=()=>quitFn&&quitFn();
+const pt=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pt(e);G&&G.ft<0&&G.down&&G.down(p.x,p.y)});
+cv.addEventListener('pointermove',e=>{const p=pt(e);G&&G.ft<0&&G.move&&G.move(p.x,p.y)});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>{const p=pt(e);G&&G.ft<0&&G.up&&G.up(p.x,p.y)}));
+document.addEventListener('keydown',e=>{if(G&&G.ft<0&&G.key){G.key(e.key,true);if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault()}});
+document.addEventListener('keyup',e=>{if(G&&G.key)G.key(e.key,false)});
+window.addEventListener('resize',()=>{if($('#play').classList.contains('on'))fit()});
+
+const GAMES={};
+/* Labdavezetés */
+GAMES.drib=o=>{
+ const st=S.st.drib,df=diff(),dur=o.dur||30;let lives=o.lives||3,lane=1,lx=1,t=0,dist=0,passed=0,objs=[],sp=1,inv=0,sx=null,id=0;
+ const v=(5.5+3*df)*(1.3-st/100*.65),pj=d=>1/(1+d*.35),mv=d=>{lane=clamp(lane+d,0,2)};
+ return{
+  down(x){sx=x},
+  up(x){if(sx===null)return;const dx=x-sx;if(Math.abs(dx)>25)mv(dx>0?1:-1);else mv(x<W/2?-1:1);sx=null},
+  key(k,d){if(!d)return;if(k==='ArrowLeft')mv(-1);if(k==='ArrowRight')mv(1)},
+  update(dt){
+   t+=dt;dist+=v*dt;inv-=dt;sp-=dt;
+   if(sp<=0){const n=Math.random()<.2+.12*df?2:1;shuffle([0,1,2]).slice(0,n).forEach(l=>objs.push({l,d:15,k:dv(id,rnd(2,6)),ph:Math.random()*6,i:id++}));sp=Math.max(.5,(1.45-t*.012)/df)*(1.25-st/100*.5)}
+   for(const b of objs){b.d-=v*dt;
+    if(!b.hit&&!b.ok&&b.d<.7&&b.d>-.4&&b.l===lane){b.hit=1;if(inv<=0){lives--;inv=1.2;buzz();shake=.35;burst(W/2+(lx-1)*Math.min(W*.27,150),H*.88,18,['#3aa04a','#2b7f36','#7ccf6a'],160,120,.7,5)}}
+    if(!b.hit&&!b.ok&&b.d<-.4){b.ok=1;passed++}}
+   objs=objs.filter(b=>b.d>-2.2);lx+=(lane-lx)*Math.min(1,dt*(7+st/100*16));
+   info(`${'●'.repeat(Math.max(0,lives))}${'○'.repeat(Math.max(0,(o.lives||3)-lives))}  ${passed} csel  ${Math.max(0,Math.ceil(dur-t))}"`);
+   if(lives<=0||t>=dur){const need=Math.floor(dur*.5);this.finish({score:clamp(passed/dur,0,1)*(lives>0?1:.7),ok:lives>0&&passed>=need,passed},lives>0?`${passed} védőt cseleztél ki!`:'Elvették a labdát!')}
+  },
+  draw(){
+   const c=cx,hz=H*.31,by=H*.9,spc=Math.min(W*.27,150),Y=d=>hz+(by-hz)*pj(d),X=(l,d)=>W/2+(l-1)*spc*pj(d);
+   c.drawImage(stadium(W,hz),0,0,W,hz);
+   const off=dist%2,par=Math.floor(dist/2);
+   c.fillStyle='#56b245';c.fillRect(0,hz,W,H-hz);
+   for(let i=0;i<14;i++){const d0=i*2-off;if((i+par)%2)continue;const y1=Y(Math.max(d0,-2.5)),y0=Y(d0+2);c.fillStyle='#62bf50';c.fillRect(0,y0,W,y1-y0+1)}
+   const vg=c.createLinearGradient(0,hz,0,hz+H*.12);vg.addColorStop(0,'rgba(5,15,30,.45)');vg.addColorStop(1,'rgba(5,15,30,0)');c.fillStyle=vg;c.fillRect(0,hz,W,H*.12);
+   c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.9)';[-1.25,3.25].forEach(b=>{c.beginPath();c.moveTo(X(b,-2),Y(-2));c.lineTo(X(b,30),Y(30));c.stroke()});
+   c.lineWidth=1.5;c.strokeStyle='rgba(255,255,255,.35)';c.setLineDash([10,14]);[.5,1.5].forEach(b=>{c.beginPath();c.moveTo(X(b,-2),Y(-2));c.lineTo(X(b,30),Y(30));c.stroke()});c.setLineDash([]);
+   const ph=t*12;
+   [...objs].sort((a,b)=>b.d-a.d).forEach(b=>{if(b.d<-1.9)return;const s=pj(b.d);fig(c,X(b.l,b.d),Y(b.d),H*.23*s,b.k,{run:ph+b.ph})});
+   if(!(inv>0&&Math.floor(t*10)%2)){const px=W/2+(lx-1)*spc,bb=Math.abs(Math.sin(ph*.5))*H*.008;ballAt(c,px+H*.012,by-H*.016-bb,Math.max(6,H*.015),dist*2);fig(c,px,by,H*.23,kit(),{back:1,run:ph})}
+  }
+ };
+};
+/* Szabadrúgás és tizenegyes – 3D-s pöccintés */
+GAMES.shot=o=>{
+ const st=S.st.shot,L=lvl(),pen=!!o.pen,N=o.shots||5,GR=9.81*(pen?1:1.7);
+ let n=0,goals=0,mode='aim',sw=[],B={},K={},wall=[],bx=0,Dd=11,res='',sub='',rt=0,t=0,jump=0,camX=0,f=1,camY=2,camZ=-6,hz=0,trail=[],live=0,hint='',hintT=0,netF=0,kickT=0;
+ const view=()=>{camZ=pen?-6:-12;const dG=Dd-camZ,dB=-camZ;f=Math.min(W*.74,H*.58)*dG/7.32;camY=clamp((pen?.52:.79)*H*dB/f,1.2,9);hz=.86*H-camY*f/dB};
+ const PJ=(x,y,z)=>{const s=f/Math.max(.3,z-camZ);return{x:W/2+(x-camX)*s,y:hz-(y-camY)*s,s}};
+ function reset(){Dd=pen?11:rnd(18,24);bx=pen?0:(Math.random()-.5)*5;camX=bx*.6;B={x:bx,y:.11,z:0,on:0,loose:0,rot:0};K={x:0,xs:0,tx:0,t0:9,dive:0};mode='aim';sw=[];trail=[];jump=0;netF=0;res='';sub='';
+  wall=[];if(!pen){const nw=L>=2?4:3,sg=bx>=0?1:-1,xc=bx*(1-9.15/Dd),xn=bx+(3.66*sg-bx)*(9.15/Dd),cc=(xc+xn)/2;for(let i=0;i<nw;i++)wall.push({x:cc+(i-(nw-1)/2)*.62,k:dv(i,[4,5,6,8][i])})}}
+ reset();
+ const spd=()=>{if(sw.length<2)return 0;const z=sw[sw.length-1];let i=sw.length-1;while(i>0&&z.t-sw[i-1].t<110)i--;const a=sw[i];if(z.t-a.t<8)return live;let l=0;for(let j=i+1;j<sw.length;j++)l+=Math.hypot(sw[j].x-sw[j-1].x,sw[j].y-sw[j-1].y);return l/(z.t-a.t)/(H/760)/2};
+ function kick(){
+  const a=sw[0],z=sw[sw.length-1],dx=z.x-a.x,dy=z.y-a.y,cl=Math.hypot(dx,dy);
+  if(dy>-25||cl<45){sw=[];hint='Pöccints felfelé, a kapu felé!';hintT=1.6;return}
+  let len=0;for(let j=1;j<sw.length;j++)len+=Math.hypot(sw[j].x-sw[j-1].x,sw[j].y-sw[j-1].y);
+  const p=Math.max(len/Math.max(40,z.t-a.t)/(H/760)/2,spd()*.9);
+  let dev=0;if(!pen)for(const q of sw){const cr=(dx*(q.y-a.y)-dy*(q.x-a.x))/cl;if(Math.abs(cr)>Math.abs(dev))dev=cr}dev/=cl;
+  const tan=clamp(dx/-dy,-2,2),aimX=bx+tan*(pen?4.4:6.5),aimY=clamp(.1+(p-.45)*2.3,.11,4.5);
+  const sg=(.12+.9*(1-st/100))*(.85+.25*(L-1))*(1+dayX()*.06)*(1+Math.max(0,p-1.25)*2+Math.max(0,.6-p));
+  const tx=aimX+gauss()*sg,ty=Math.max(.11,aimY+gauss()*sg*.5),cu=pen?0:clamp(dev*9,-3.2,3.2)*(1+gauss()*.15);
+  const vz=15+12*clamp(p,0,1.6)+st/100*6,T=Dd/vz,vy=(ty-.11+.5*GR*T*T)/T;
+  Object.assign(B,{on:1,t:0,T,x0:bx,tx,cu,vy,vz,p});
+  sub=`${p<.6?'Túl gyenge':p<.9?'Kicsit gyenge':p<=1.35?'Jó erő':p<=1.55?'Erős':'Túl erős'} · ${Math.round(vz*3.6)} km/h`;
+  if(pen){const sd=tx<-1.2?-1:tx>1.2?1:0;K.dive=Math.random()<Math.min(.75,.28+.12*L+.03*dayX())?sd:shuffle([-1,0,1].filter(v=>v!==sd))[0];K.tx=K.dive*2.5;K.t0=.08}
+  else{K.tx=clamp(tx+gauss()*.35,-3.3,3.3);K.t0=.32-.04*L}
+  mode='fly';kickT=0;sw=[];
+ }
+ function loose(vx,vy,vz,inNet){Object.assign(B,{loose:1,vx,vy,vz,inNet,on:0})}
+ function endShot(r){res=r;mode='res';rt=1.8}
+ return{
+  down(x,y){if(mode==='aim')sw=[{x,y,t:performance.now()}]},
+  move(x,y){if(mode==='aim'&&sw.length){sw.push({x,y,t:performance.now()});live=spd()}},
+  up(){if(mode==='aim'&&sw.length>1)kick();else sw=[]},
+  update(dt){
+   t+=dt;hintT-=dt;kickT+=dt;info(`${Math.min(n+1,N)}/${N} · ${goals} gól`);
+   if(mode==='aim'){live*=Math.pow(.2,dt);return}
+   if(!pen)jump=kickT>.12&&kickT<.75?Math.sin((kickT-.12)/.63*Math.PI)*(.24+.06*L+.02*dayX()):0;
+   if(kickT>K.t0){const ks=pen?6.5:(3.4+.9*L)*(1+dayX()*.07)*(1.2-st/200);if(pen&&kickT>.25&&B.p<.75)K.tx=B.tx;K.x+=Math.sign(K.tx-K.x)*Math.min(Math.abs(K.tx-K.x),(pen&&kickT>.25&&B.p<.75?3:ks)*dt)}
+   if(B.loose){B.vy-=9.81*dt;B.x+=B.vx*dt;B.y+=B.vy*dt;B.z+=B.vz*dt;B.rot+=dt*8;if(B.y<.11){B.y=.11;B.vy=-B.vy*.45;B.vx*=.8;B.vz*=.8}if(B.inNet&&B.z>Dd+1.8){B.z=Dd+1.8;B.vz=0;B.vx*=.5}if(!B.inNet&&B.z<-2)B.vz=0}
+   if(mode==='res'){rt-=dt;netF=Math.max(0,netF-dt);if(rt<=0){n++;if(n>=N)this.finish({score:goals/N,ok:goals>0,goals},`${goals}/${N} gól`);else reset()}return}
+   if(B.on){
+    const pz=B.z;B.t+=dt;const s=B.t/B.T;
+    B.x=B.x0+(B.tx-B.x0)*s+B.cu*4*s*(1-s);B.y=Math.max(.11,.11+B.vy*B.t-.5*GR*B.t*B.t);B.z=B.vz*B.t;B.rot+=dt*14;
+    trail.push({x:B.x,y:B.y,z:B.z});if(trail.length>12)trail.shift();
+    if(!pen&&pz<9.15&&B.z>=9.15){for(const w of wall)if(Math.abs(B.x-w.x)<.34&&B.y<1.86+jump){loose((Math.random()-.5)*4,2.5,-5);endShot('Sorfal!');buzz();shake=.25;return}}
+    if(pz<Dd-.35&&B.z>=Dd-.35){const dx=Math.abs(B.x-K.x),pr=clamp(Math.abs(K.x-K.xs)/1.2,0,1),rx=(.5+.5*pr)*(B.y>1.85?.75:1);if(dx<rx&&B.y<2.3){loose(Math.sign(B.x-K.x||1)*4,2.2,-3);endShot('Védett a kapus!');buzz();return}}
+    if(B.z>=Dd){const ax=Math.abs(B.x);
+     if((Math.abs(ax-3.66)<.15&&B.y<2.5)||(ax<3.75&&Math.abs(B.y-2.44)<.13)){loose((Math.random()-.5)*3,1.5,-7);endShot('Kapufa!');shake=.3;buzz();return}
+     const vx=(B.tx-B.x0)/B.T+B.cu*4*(1-2*s)/B.T,vy=B.vy-GR*B.t;
+     if(ax<3.55&&B.y<2.33){goals++;loose(vx*.4,vy*.4,B.vz*.5,1);endShot('GÓÓÓL!');netF=1;shake=.3;const q=PJ(B.x,B.y,Dd);burst(q.x,q.y,70,['#ffd21f','#ffffff','#e5383b','#2c6be0','#7ee08a'],320,260,1.6,7);return}
+     loose(vx,vy,B.vz);endShot(B.y>=2.44?'Fölé!':'Mellé!');return}
+   }
+  },
+  draw(){
+   const c=cx;view();
+   const zb=Dd+5,by=PJ(0,0,zb).y;
+   c.drawImage(stadium(W,by),0,0,W,Math.max(30,Math.round(by)));
+   c.fillStyle='#56b245';c.fillRect(0,by,W,H-by);
+   for(let z=Math.max(-4,camZ+.6),i=0;z<zb;z+=2.5,i++){if(i%2)continue;const z2=Math.min(z+2.5,zb),a=PJ(-80,0,z),b=PJ(80,0,z),d=PJ(80,0,z2),e=PJ(-80,0,z2);poly(c,[[a.x,a.y],[b.x,b.y],[d.x,d.y],[e.x,e.y]]);c.fillStyle='#62bf50';c.fill()}
+   const vg=c.createLinearGradient(0,by,0,by+H*.1);vg.addColorStop(0,'rgba(5,15,30,.45)');vg.addColorStop(1,'rgba(5,15,30,0)');c.fillStyle=vg;c.fillRect(0,by,W,H*.1);
+   c.strokeStyle='rgba(255,255,255,.88)';c.lineWidth=2.4;
+   const ln=pts=>{c.beginPath();pts.forEach((q,i)=>{const p=PJ(q[0],0,q[1]);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)});c.stroke()};
+   ln([[-60,Dd],[60,Dd]]);ln([[-9.16,Dd],[-9.16,Dd-5.5],[9.16,Dd-5.5],[9.16,Dd]]);ln([[-20.16,Dd],[-20.16,Dd-16.5],[20.16,Dd-16.5],[20.16,Dd]].filter(q=>q[1]>camZ+1));
+   const arc=[];for(let a=-52;a<=52;a+=4){const r=a*Math.PI/180,z=Dd-11-9.15*Math.cos(r);if(z>camZ+1)arc.push([9.15*Math.sin(r),z])}if(arc.length>1)ln(arc);
+   const spt=PJ(0,0,Dd-11);c.fillStyle='#fff';c.beginPath();c.ellipse(spt.x,spt.y,Math.max(2,.14*spt.s),Math.max(1,.05*spt.s),0,0,7);c.fill();
+   // háló
+   const g=(x,y,z)=>PJ(x,y,z),dep=2,bulge=netF*.5;
+   const back=[g(-3.66,0,Dd+dep),g(3.66,0,Dd+dep),g(3.66,2.0,Dd+dep-.3),g(-3.66,2.0,Dd+dep-.3)];
+   c.fillStyle='rgba(255,255,255,.1)';poly(c,back.map(p=>[p.x,p.y]));c.fill();
+   c.strokeStyle=`rgba(255,255,255,${.35+netF*.4})`;c.lineWidth=1;
+   for(let x=-3.66;x<=3.67;x+=.36){const a=g(x,2.44,Dd),b=g(x,2.0,Dd+dep-.3+bulge),d=g(x,0,Dd+dep+bulge);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(d.x,d.y);c.stroke()}
+   for(let y=0;y<=2.01;y+=.33){const a=g(-3.66,y,Dd+dep*(1-y/2.44*.3)),b=g(3.66,y,Dd+dep*(1-y/2.44*.3));c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}
+   [-3.66,3.66].forEach(x=>{for(let z=Dd;z<=Dd+dep;z+=.4){const a=g(x,2.44-(z-Dd)*.22,z),b=g(x,0,z);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}});
+   const items=[];
+   items.push({z:Dd,d:()=>{const a=g(-3.66,0,Dd),b=g(-3.66,2.44,Dd),d=g(3.66,2.44,Dd),e=g(3.66,0,Dd),w=Math.max(3,.12*a.s);c.lineCap='round';c.strokeStyle='#cfd6dc';c.lineWidth=w+2;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(d.x,d.y);c.lineTo(e.x,e.y);c.stroke();c.strokeStyle='#fff';c.lineWidth=w;c.stroke();c.lineCap='butt'}});
+   items.push({z:Dd-.35,d:()=>{const dvd=K.x-K.xs,tilt=pen?clamp(dvd/2.5,-1,1)*1.15:clamp(dvd/2.2,-1,1)*.6,lift=Math.abs(tilt)*.35,p=PJ(K.x,lift,Dd-.35);fig(c,p.x,p.y,1.9*p.s,GK,{tilt})}});
+   wall.forEach((w,i)=>items.push({z:9.15+i*.001,d:()=>{const p=PJ(w.x,jump,9.15),q=PJ(w.x,0,9.15);c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(q.x,q.y,.3*q.s,.07*q.s,0,0,7);c.fill();fig(c,p.x,p.y,1.82*p.s,w.k,{})}}));
+   if(mode==='aim'||kickT<.4)items.push({z:-.35,d:()=>{const p=PJ(bx-.75,0,-.35);fig(c,p.x,p.y,1.82*p.s,kit(),{back:1,run:mode==='aim'?0:kickT*12})}});
+   items.push({z:B.z,d:()=>{
+    trail.forEach((q,i)=>{const p=PJ(q.x,q.y,q.z);c.fillStyle=`rgba(255,255,255,${i/trail.length*.35})`;c.beginPath();c.arc(p.x,p.y,.09*p.s,0,7);c.fill()});
+    const sh=PJ(B.x,0,B.z),p=PJ(B.x,B.y,B.z);c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(sh.x,sh.y,.13*sh.s,.05*sh.s,0,0,7);c.fill();ballAt(c,p.x,p.y,.11*p.s,B.rot)}});
+   items.sort((a,b)=>b.z-a.z).forEach(i=>i.d());
+   if(mode==='aim'){
+    if(sw.length>1){for(let i=1;i<sw.length;i++){c.strokeStyle=`rgba(255,210,31,${.25+.75*i/sw.length})`;c.lineWidth=3+7*i/sw.length;c.lineCap='round';c.beginPath();c.moveTo(sw[i-1].x,sw[i-1].y);c.lineTo(sw[i].x,sw[i].y);c.stroke()}c.lineCap='butt'}
+    const mx=W-26,mt=H*.6,mh=H*.25,Y=v=>mt+mh*(1-clamp(v/1.8,0,1));
+    rr(c,mx-9,mt-6,18,mh+12,9);c.fillStyle='rgba(5,12,25,.6)';c.fill();
+    [[0,.6,'#e5383b'],[.6,.9,'#f3b31b'],[.9,1.35,'#22c55e'],[1.35,1.55,'#f3b31b'],[1.55,1.8,'#e5383b']].forEach(([a,b,col])=>{c.fillStyle=col;c.fillRect(mx-5,Y(b),10,Y(a)-Y(b))});
+    c.fillStyle='#fff';c.fillRect(mx-11,Y(live)-2,22,4);
+    c.save();c.translate(mx,mt-16);c.fillStyle='#fff';c.font='600 16px Teko,sans-serif';c.textAlign='center';c.fillText('ERŐ',0,0);c.restore();
+    c.textAlign='center';c.textBaseline='middle';
+    const msg=hintT>0?hint:(pen?'Pöccints a kapu felé!':'Pöccints – íves húzással csavarsz!');
+    c.font='800 15px Nunito,sans-serif';const tw=c.measureText(msg).width+30;rr(c,W/2-tw/2,H*.95-36,tw,34,17);c.fillStyle='rgba(5,12,25,.65)';c.fill();c.fillStyle=hintT>0?'#ffd21f':'#fff';c.fillText(msg,W/2,H*.95-19);
+   }
+   if(mode==='res'&&!this.msg)banner(res,sub);
+  }
+ };
+};
+/* oldalnézetes pálya (sprint, állóképesség) */
+function sideScene(c,cam,ppm,marks){
+ const hzY=H*.4;const img=stadium(W,hzY),off=((cam*ppm*.12)%W+W)%W;c.drawImage(img,-off,0,W,hzY);c.drawImage(img,W-off,0,W,hzY);
+ c.fillStyle='#56b245';c.fillRect(0,hzY,W,H-hzY);
+ const X=(m,y)=>W*.3+(m-cam)*ppm*(.55+.45*(y-hzY)/(H-hzY));
+ for(let m=Math.floor((cam-30)/5)*5;m<cam+30;m+=5){if((m/5)%2)continue;poly(c,[[X(m,hzY),hzY],[X(m+5,hzY),hzY],[X(m+5,H),H],[X(m,H),H]]);c.fillStyle='#62bf50';c.fill()}
+ const vg=c.createLinearGradient(0,hzY,0,hzY+H*.1);vg.addColorStop(0,'rgba(5,15,30,.45)');vg.addColorStop(1,'rgba(5,15,30,0)');c.fillStyle=vg;c.fillRect(0,hzY,W,H*.1);
+ c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.beginPath();c.moveTo(0,H*.46);c.lineTo(W,H*.46);c.stroke();
+ if(marks){c.textAlign='center';c.textBaseline='alphabetic';for(let m=Math.ceil((cam-15)/10)*10;m<cam+25;m+=10){if(m<0)continue;const x=X(m,H*.49),y=H*.49;c.fillStyle='#ff7a00';poly(c,[[x-7,y],[x+7,y],[x+2,y-17],[x-2,y-17]]);c.fill();c.fillStyle='#fff';c.fillRect(x-4.5,y-10,9,2.5);c.font='600 15px Teko,sans-serif';c.fillText(m+' m',x,y-21)}}
+ return X;
+}
+/* Sprint a labdáért */
+GAMES.sprint=o=>{
+ const st=S.st.speed,df=diff(),L=50;let t=-3,me={p:0,v:0,ph:0},last=null,stum=0;
+ const ops=[0,1].map(i=>({p:0,v:0,ph:0,done:0,top:4.6+1.2*df+Math.random()*.6-i*.25,k:dv(i+1,[3,5][i])}));
+ const tap=s=>{if(t<0)return;if(s===last){me.v*=.6;stum=.35;buzz()}else me.v=Math.min(11.5,me.v+2.3*(.5+st/100*1.2));last=s};
+ return{
+  down(x){tap(x<W/2?'L':'R')},
+  key(k,d){if(!d)return;if(k==='ArrowLeft'||k==='a')tap('L');if(k==='ArrowRight'||k==='d')tap('R')},
+  update(dt){
+   t+=dt;stum-=dt;if(t<0){info(`Felkészülni… ${Math.ceil(-t)}`);return}
+   me.v*=Math.exp(-2*dt);me.p+=me.v*dt;me.ph+=me.v*dt*1.3;
+   ops.forEach(r=>{if(r.p<L+6){r.v+=(r.top-r.v)*Math.min(1,dt*1.5);r.p+=r.v*dt;r.ph+=r.v*dt*1.3}if(r.p>=L&&!r.done)r.done=t});
+   info(`${Math.min(L,me.p).toFixed(0)}/${L} m`);
+   if(me.p>=L){const pl=1+ops.filter(r=>r.done).length;if(pl===1)burst(W*.3,H*.6,40,['#ffd21f','#fff','#e5383b'],260,220);this.finish({score:[1,.6,.25][pl-1],ok:pl===1,place:pl},pl===1?`Tiéd a labda! ${t.toFixed(2)} mp`:`${pl}. lettél – ${t.toFixed(2)} mp`)}
+   else if(t>25)this.finish({score:.1,ok:false,place:3},'Lejárt az idő!');
+  },
+  draw(){
+   const c=cx,ppm=W/15,cam=Math.max(me.p,0);const X=sideScene(c,cam,ppm,1);
+   const fy=[H*.5,H];c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(X(L,fy[0]),fy[0]);c.lineTo(X(L,fy[1]),fy[1]);c.stroke();
+   if(cam<6){c.lineWidth=3;c.beginPath();c.moveTo(X(0,fy[0]),fy[0]);c.lineTo(X(0,fy[1]),fy[1]);c.stroke()}
+   [H*.5].forEach(y=>{const x=X(L,y);c.strokeStyle='#ddd';c.lineWidth=2.5;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-H*.1);c.stroke();c.fillStyle='#ffd21f';poly(c,[[x,y-H*.1],[x+22,y-H*.085],[x,y-H*.07]]);c.fill()});
+   const rows=[{r:ops[0],y:H*.56,s:.78,k:ops[0].k},{r:me,y:H*.67,s:.9,k:kit(),me:1},{r:ops[1],y:H*.79,s:1.02,k:ops[1].k}];
+   if(me.p<L)ballAt(c,X(L+1.2,H*.67),H*.67-H*.012,H*.016,0);
+   rows.forEach(o=>{const x=X(o.r.p,o.y),h=H*.21*o.s;if(x<-10||x>W+10){const d=o.r.p-me.p,ex=x<0?8:W-8;c.fillStyle='rgba(5,12,25,.7)';rr(c,x<0?4:W-74,o.y-h*.6,70,28,14);c.fill();c.fillStyle='#fff';c.font='800 13px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(`${d>0?'+':''}${d.toFixed(0)} m`,x<0?39:W-39,o.y-h*.6+14);return}side(c,x,o.y,h,o.k,o.r.ph);if(o.me){c.fillStyle='#ffd21f';poly(c,[[x-7,o.y-h*1.08],[x+7,o.y-h*1.08],[x,o.y-h*1.0]]);c.fill();if(me.p>=L)ballAt(c,x+h*.16,o.y-h*.03,H*.016,t*10)}});
+   const by=H*.88,bw=W/2-21,bh=Math.min(H*.1,80);
+   ['L','R'].forEach((s,i)=>{const nx=last!==s&&t>=0,x=14+i*(bw+14);rr(c,x,by,bw,bh,18);c.fillStyle=nx?'rgba(255,210,31,.95)':'rgba(5,12,25,.45)';c.fill();c.fillStyle=nx?'#1b1600':'rgba(255,255,255,.75)';c.font=`600 ${bh*.5}px Teko,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(i?'JOBB':'BAL',x+bw/2,by+bh/2+2)});
+   if(t<.8)banner(t<0?String(Math.ceil(-t)):'RAJT!');
+   if(stum>0){c.fillStyle='#fff';c.font='900 17px Nunito,sans-serif';c.textAlign='center';c.fillText('Megbotlottál! Felváltva lépj!',W/2,by-16)}
+  }
+ };
+};
+/* Állóképesség */
+GAMES.stam=o=>{
+ const st=S.st.stam,df=diff(),dur=o.dur||25;let t=0,hr=95,hold=false,ex=0,dist=0,ph=0;
+ const lo=135,hiZ=Math.min(182,152+st*.4),mx=190,need=dur*4.6;
+ return{
+  down(){hold=true},up(){hold=false},key(k,d){if(k===' ')hold=d},
+  update(dt){
+   t+=dt;if(ex>0)ex-=dt;const run=hold&&ex<=0;
+   hr=clamp(hr+(run?(30*df-st*.14):-20)*dt,80,200);if(hr>=mx&&ex<=0){ex=1.8;buzz();shake=.2}
+   const sp=run?(hr>=lo&&hr<=hiZ?7.5:hr>hiZ?6:5.5):(ex>0?.8:3.5);dist+=sp*dt;ph+=sp*dt*1.3;
+   info(`${dist.toFixed(0)}/${need.toFixed(0)} m · ${Math.max(0,Math.ceil(dur-t))}"`);
+   if(t>=dur)this.finish({score:clamp(dist/(dur*6),0,1),ok:dist>=need,dist},`${dist.toFixed(0)} métert futottál`);
+  },
+  draw(){
+   const c=cx,ppm=W/11;const X=sideScene(c,dist,ppm,1);side(c,X(dist,H*.72),H*.72,H*.25,kit(),ph);
+   const px=16,pw=W-32,py=H*.8,ph2=H*.17;rr(c,px,py,pw,ph2,16);c.fillStyle='rgba(5,12,25,.72)';c.fill();
+   const bx=px+14,bw=pw-28,by=py+30,bh=18,Xh=v=>bx+bw*(v-80)/(200-80);
+   [[80,lo,'#3b82f6'],[lo,hiZ,'#22c55e'],[hiZ,mx,'#f3b31b'],[mx,200,'#e5383b']].forEach(([a,b,col])=>{c.fillStyle=col;c.fillRect(Xh(a),by,Xh(b)-Xh(a),bh)});
+   c.fillStyle='#fff';rr(c,Xh(hr)-3,by-6,6,bh+12,3);c.fill();
+   c.font='600 18px Teko,sans-serif';c.textAlign='left';c.textBaseline='alphabetic';c.fillText(`PULZUS ${hr.toFixed(0)}`,bx,by-8);
+   c.textAlign='right';c.fillText(`${Math.round(clamp(dist/need,0,9)*100)}% a célig`,bx+bw,by-8);
+   c.textAlign='center';c.font='900 15px Nunito,sans-serif';c.fillStyle=ex>0?'#ff8a8a':'#fff';
+   c.fillText(ex>0?'KIFULLADTÁL! Pihenj…':hold?'Fuss! Figyeld a pulzust!':'Tartsd nyomva a futáshoz',W/2,by+bh+28);
+  }
+ };
+};
+/* Passz */
+GAMES.pass=o=>{
+ const st=S.st.pass,N=o.rounds||8;let r=0,good=0,t=0,tl=3,mates=[],defs=[],free=0,fly=null,note='',nt=0,me={x:0,y:0},tt=0,sel=-1;
+ const R=()=>clamp(Math.min(W,H)*.052,18,28);
+ const segD=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,u=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/l,0,1);return Math.hypot(p.x-a.x-u*dx,p.y-a.y-u*dy)};
+ const dpos=d=>{const m=mates[d.i],dx=m.x-me.x,dy=m.y-me.y,l=Math.hypot(dx,dy)||1,w=Math.sin(tt*3+d.ph)*5;return{x:me.x+dx*d.f+(-dy/l)*(d.o+w),y:me.y+dy*d.f+(dx/l)*(d.o+w)}};
+ function setup(){
+  for(let g=0;g<60;g++){
+   me={x:W/2,y:H*.84};mates=[];let k=0;
+   while(mates.length<4&&k<400){k++;const p={x:W*(.12+Math.random()*.76),y:H*(.26+Math.random()*.38)};if(mates.every(m=>Math.hypot(m.x-p.x,m.y-p.y)>Math.min(W,H)*.2))mates.push(p)}
+   mates.forEach((m,i)=>m.n=[7,8,9,11][i]);free=rnd(0,mates.length-1);
+   defs=mates.map((m,i)=>i===free?null:{i,f:.6+Math.random()*.2,o:(Math.random()-.5)*12,ph:Math.random()*6,s:i}).filter(Boolean);
+   if(defs.every(d=>segD(dpos(d),me,mates[free])>R()*2.4))break;
+  }
+  tl=(3.2-.35*lvl())*(.55+st/100*1.1)/(1+dayX()*.07)*(1-r*.03);t=0;fly=null;sel=-1;
+ }
+ setup();
+ let self;
+ const next=()=>{r++;if(r>=N)self.finish({score:good/N,ok:good>=Math.ceil(N*.75),good},`${good}/${N} pontos passz`);else setup()};
+ self={
+  down(x,y){if(fly||nt>0)return;let bi=-1,bd=1e9;mates.forEach((m,i)=>{const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;bi=i}});if(bd>R()*3)return;
+   sel=bi;const okP=bi===free;let to=mates[bi];if(!okP){const d=defs.find(d=>d.i===bi);if(d)to=dpos(d)}fly={a:{...me},b:{...to},f:0,ok:okP}},
+  update(dt){
+   tt+=dt;info(`${Math.min(r+1,N)}/${N} · ${good} jó`);
+   if(nt>0){nt-=dt;if(nt<=0){note='';next()}return}
+   if(fly){fly.f+=dt/.4;if(fly.f>=1){if(fly.ok){good++;note='Pontos passz!';burst(fly.b.x,fly.b.y,16,['#ffd21f','#fff'],160,120,.7,5)}else{note='Elcsípték!';buzz();shake=.2}nt=.75}return}
+   t+=dt;if(t>=tl){note='Lassú voltál!';nt=.75}
+  },
+  draw(){
+   const c=cx,rr_=R();c.fillStyle='#56b245';c.fillRect(0,0,W,H);
+   const bw=H/9;for(let i=0;i<10;i++)if(i%2){c.fillStyle='#62bf50';c.fillRect(0,i*bw,W,bw)}
+   c.fillStyle='rgba(255,255,255,.04)';for(let i=0;i<W/bw;i+=2)c.fillRect(i*bw,0,bw,H);
+   const vg=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');c.fillStyle=vg;c.fillRect(0,0,W,H);
+   c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2.5;
+   const gw=Math.min(W*.3,170),top=H*.13;c.strokeRect(W/2-W*.33,top,W*.66,H*.17);c.strokeRect(W/2-gw*.8,top,gw*1.6,H*.065);
+   c.beginPath();c.moveTo(0,top);c.lineTo(W,top);c.stroke();
+   c.beginPath();c.arc(W/2,top+H*.17,W*.12,.15*Math.PI,.85*Math.PI);c.stroke();
+   c.fillStyle='rgba(255,255,255,.18)';c.fillRect(W/2-gw/2,top-H*.035,gw,H*.035);c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(W/2-gw/2,top-H*.035,gw,H*.035);
+   c.lineWidth=2.5;c.strokeStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(W/2,H*1.02,H*.17,Math.PI,0);c.stroke();
+   mates.forEach((m,i)=>tok(c,m.x,m.y,rr_,kit(),m.n,0,i===sel));
+   defs.forEach(d=>{const p=dpos(d),m=mates[d.i];tok(c,p.x,p.y,rr_,dv(d.s,[2,3,4,5][d.s]),[2,3,4,5][d.s])});
+   tok(c,me.x,me.y,rr_*1.12,kit(),kit().num);
+   let bp={x:me.x+rr_*.2,y:me.y-rr_*1.25,h:0};if(fly){const f=clamp(fly.f,0,1);bp={x:fly.a.x+(fly.b.x-fly.a.x)*f,y:fly.a.y+(fly.b.y-fly.a.y)*f,h:Math.sin(f*Math.PI)*rr_*.9}}else if(nt>0&&note!=='Lassú voltál!')bp=null;
+   if(bp){c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(bp.x+bp.h*.4,bp.y+3,rr_*.4,rr_*.22,0,0,7);c.fill();ballAt(c,bp.x,bp.y-bp.h,rr_*(.45+bp.h/rr_*.2),tt*8)}
+   const pr=fly||nt>0?0:clamp(1-t/tl,0,1);rr(c,16,H-24,W-32,10,5);c.fillStyle='rgba(5,12,25,.55)';c.fill();rr(c,16,H-24,(W-32)*pr,10,5);c.fillStyle=pr<.3?'#e5383b':'#ffd21f';c.fill();
+   if(note)banner(note);
+  }
+ };
+ return self;
+};
+
+/* ---------- ablakok, kvíz ---------- */
+const MO=$('#modal'),MB=$('#mbody');
+function modal(html,btn='Tovább'){return new Promise(r=>{MB.innerHTML=html+`<button class="big" id="mok">${esc(btn)}</button>`;MO.classList.add('on');MB.scrollTop=0;$('#mok').onclick=()=>{MO.classList.remove('on');r()}})}
+function quiz(sk,{gain=3,loss=1,title='Bónuszkérdés'}={}){
+ return new Promise(res=>{
+  const q=nextQ();
+  MB.innerHTML=`<span class="chip">${esc(q.c)}</span> <span class="mut">${esc(title)} · ${esc(SK[sk])}</span><p class="q">${esc(q.q)}</p><div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="fb" id="fb"></p><div id="qn"></div>`;
+  MO.classList.add('on');
+  MB.querySelectorAll('.opts button').forEach(bt=>bt.onclick=()=>{
+   const ok=q.opts[+bt.dataset.i]===q.a;
+   MB.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(q.opts[+x.dataset.i]===q.a)x.classList.add('r')});
+   if(!ok)bt.classList.add('w');
+   addStat(sk,ok?gain:-loss);save();
+   $('#fb').innerHTML=ok?`<span style="color:var(--ok)">Helyes! +${gain} ${esc(SK[sk])}</span>`:`<span style="color:var(--red)">Nem talált. A helyes válasz: ${esc(q.a)}. −${loss} ${esc(SK[sk])}</span>`;
+   $('#qn').innerHTML='<button class="big" id="qok">Tovább</button>';$('#qok').onclick=()=>{MO.classList.remove('on');res(ok)};
+  });
+ });
+}
+
+/* ---------- edzés és meccs ---------- */
+async function runTraining(tr){
+ await quiz(tr.s,{title:'Bemelegítő kérdés'});
+ const r=await play(tr.g,{...tr.o,sk:tr.s},tr.n,tr.how);
+ if(r.quit){renderHub();show('hub');return}
+ const gain=Math.round(r.score*6);addStat(tr.s,gain);
+ await modal(`<h2>Edzés vége!</h2><p class="q">${esc(tr.n)}: ${Math.round(r.score*100)}%</p><p>${gain?`+${gain} ${esc(SK[tr.s])}`:'Most nem nőtt a képesség – próbáld újra!'}</p><p class="mut">Jön egy levezető kérdés, amivel még többet szerezhetsz.</p>`);
+ await quiz(tr.s,{title:'Levezető kérdés'});
+ S.done[tr.k]=1;save();renderHub();show('hub');
+}
+async function runMatch(){
+ const opp=OPP[(S.day-1)%OPP.length],ost=oppStr(),base=clamp(.35+(ost-ovrOf())/120,.15,.65),k=P[S.p];
+ let us=0,th=0,log=[],corr=0,prev='Kezdőrúgás! Hajrá!';
+ const board=()=>`<div class="board"><span>${esc(k.team)}</span><b>${us}:${th}</b><span>${esc(opp)}</span></div>`;
+ for(const m of MATCH){
+  await modal(`<span class="chip">Meccsnap · ${S.day}. nap</span>${board()}<p class="mut">${esc(prev)}</p><h3>${m.min}'. perc – ${esc(m.t)}</h3><p>${esc(m.d)}</p>`,'Mehet');
+  let pre='';
+  const ok1=await quiz(m.s,{gain:2,loss:1,title:'Taktikai kérdés'});
+  if(ok1)corr++;else if(Math.random()<base){th++;log.push([m.min-2,`${opp} gól`,'th']);pre=`A rossz válasz után ${opp} betalált. `}
+  const r=await play(m.g,{...m.o,sk:m.s},m.t,m.how);
+  if(m.def){if(!r.ok&&Math.random()<.8){th++;log.push([m.min,`${opp} gól`,'th']);prev=pre+'Elfáradt a védelem, gólt kaptunk.'}else prev=pre+'Kibírtad a hajrát, a védelem állt!'}
+  else if(r.ok){us++;log.push([m.min,`GÓL – ${S.name} (${k.name} #${k.num})`,'us']);prev=pre+m.win}
+  else if(Math.random()<base*.6){th++;log.push([m.min+1,`${opp} gól (kontra)`,'th']);prev=pre+'Kimaradt a helyzet, és kontrából gólt kaptunk.'}
+  else prev=pre+'Kimaradt a helyzet, de a védelem tartott.';
+ }
+ const win=us>th,rating=clamp(6+us*.8-th*.4+corr*.2,4,10).toFixed(1);
+ S.played++;if(win){S.wins++;Object.keys(S.st).forEach(x=>addStat(x,2))}
+ const day=S.day;S.day++;S.done={};save();
+ log.sort((a,b)=>a[0]-b[0]);
+ await modal(`<span class="chip">${day}. nap · végeredmény</span><h2>${win?'Győzelem!':us===th?'Döntetlen':'Vereség'}</h2>${board()}<p>${esc(prev)}</p><p><b>${win?'Elérted a napi célt: megnyerted a meccset! Jutalom: +2 minden képességre.':'A napi cél a győzelem volt – holnap edzés után újra próbálkozhatsz!'}</b></p><ul class="log">${log.map(l=>`<li class="${l[2]}">${l[0]}'  ${esc(l[1])}</li>`).join('')||'<li>Gól nélküli meccs</li>'}</ul><p>Értékelés: <b>${rating}</b> · Helyes válaszok: ${corr}/6</p>`,'Következő nap');
+ renderHub();show('hub');
+}
+
+/* ---------- képernyők ---------- */
+function paint(canvas,k,name){const d=Math.min(2,devicePixelRatio||1),w=canvas.clientWidth||120,h=w*4/3;canvas.width=w*d;canvas.height=h*d;const c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+ const g=c.createRadialGradient(w/2,h*.45,4,w/2,h*.45,w*.6);g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,h);
+ c.font=`600 ${w*.9}px Teko,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(255,255,255,.08)';c.fillText(k.num,w/2,h*.48);
+ fig(c,w/2,h*.97,h*.86,k,{fist:1})}
+let pick=null;
+function renderSetup(){
+ $('#picks').innerHTML=Object.entries(P).map(([id,k])=>`<button class="pick" data-p="${id}" aria-pressed="${pick===id}" style="--kc:${k.shirt}"><canvas></canvas><b>${esc(k.name)}</b><small>#${k.num} · ${esc(k.team)}</small><small>${esc(k.tag)}</small></button>`).join('');
+ document.querySelectorAll('.pick').forEach(b=>{paint(b.querySelector('canvas'),P[b.dataset.p]);b.onclick=()=>{pick=b.dataset.p;document.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
+}
+const lvlName=l=>['','Kezdő (kb. 1–2. osztály)','Haladó (kb. 3–5. osztály)','Profi (6. osztálytól)'][l];
+$('#fage').oninput=()=>{const a=+$('#fage').value;$('#flvl').textContent=a>=5?`Kérdések szintje: ${lvlName(lvlOf(a))}`:''};
+$('#go').onclick=()=>{
+ const name=$('#fname').value.trim(),age=+$('#fage').value;
+ if(!name)return $('#ferr').textContent='Írd be a neved!';
+ if(!(age>=5&&age<=18))return $('#ferr').textContent='Az életkor 5 és 18 év között legyen.';
+ if(!pick)return $('#ferr').textContent='Válassz egy játékost!';
+ $('#ferr').textContent='';S={name,age,p:pick,st:{...P[pick].st},day:1,done:{},wins:0,played:0};save();renderHub();show('hub');
+};
+$('#reset').onclick=()=>{MB.innerHTML=`<h2>Új játék?</h2><p>A mostani játékos és minden pont elvész.</p><button class="big" id="ry">Igen, újrakezdem</button><button class="big" id="rn" style="background:var(--line);box-shadow:none">Mégse</button>`;MO.classList.add('on');
+ $('#rn').onclick=()=>MO.classList.remove('on');$('#ry').onclick=()=>{MO.classList.remove('on');try{localStorage.removeItem(KEY)}catch(e){}S=null;pick=null;$('#fname').value='';$('#fage').value='';$('#flvl').textContent='';renderSetup();show('setup')}};
+function renderHub(){
+ const k=P[S.p];
+ $('#pc').style.setProperty('--kc',k.shirt);
+ $('#hday').textContent=`${S.day}. nap · ${S.wins} győzelem / ${S.played} meccs`;
+ $('#hname').textContent=`Hajrá, ${S.name}!`;
+ $('#pcname').textContent=`${k.name} #${k.num}`;$('#pcteam').textContent=`${k.team} · ${lvlName(lvl()).split(' (')[0]} szint`;
+ $('#ovr').textContent=ovrOf();
+ $('#bars').innerHTML=Object.keys(SK).map(s=>`<div class="bar"><span>${SK[s]}</span><i><b style="width:${S.st[s]}%"></b></i><em>${S.st[s]}</em></div>`).join('');
+ paint($('#pcv'),k,k.name);
+ $('#trs').innerHTML=TR.map(t=>`<button class="tr ${S.done[t.k]?'ok':''}" data-k="${t.k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[t.k]}</svg><span class="tn">${t.n}</span><span class="ts">${SK[t.s]} edzés</span><span class="tc">${S.done[t.k]?'Kész – újra?':'Indítás'}</span></button>`).join('');
+ document.querySelectorAll('.tr').forEach(b=>b.onclick=()=>runTraining(TR.find(t=>t.k===b.dataset.k)));
+ const left=TR.filter(t=>!S.done[t.k]).length,mb=$('#mbtn');
+ mb.disabled=left>0;mb.textContent=left?`Meccsnap – még ${left} edzés hiányzik`:`Meccsnap: ${OPP[(S.day-1)%OPP.length]} ellen!`;
+ $('#reco').textContent=`Mai ellenfél: ${OPP[(S.day-1)%OPP.length]} – erő ${oppStr()}, a te összértéked ${ovrOf()}. Minden nap nehezebb az edzés és a meccs: gyűjts skillpontot az edzéseken és a kérdésekkel (jó válasz +3, rossz −1), mert ettől lesz a játékosod tényleg gyorsabb, pontosabb, erősebb.`;
+ mb.onclick=()=>{if(!mb.disabled)runMatch()};
+}
+const go=()=>{S=load();if(S){renderHub();show('hub')}else{renderSetup();show('setup')}};
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);
+}
+</script>
+</body>
+</html>
