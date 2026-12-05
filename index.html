@@ -79,6 +79,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .ovr{display:inline-flex!important;align-items:baseline;gap:6px;margin-top:8px;opacity:1!important}
 .ovr em{font-style:normal;font-family:Teko,sans-serif;font-size:52px;line-height:.8;color:var(--acc)}
 #bars{margin-top:12px;position:relative;z-index:1}
+.facebx{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;position:relative;z-index:1}.fbtn{color:#fff;border-color:rgba(255,255,255,.45)}
 .bar{display:grid;grid-template-columns:6.2em minmax(0,1fr) 2.2em;gap:10px;align-items:center;margin:8px 0;font-weight:800;font-size:15px}
 .bar i{height:12px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}
 .bar i b{display:block;height:100%;background:linear-gradient(90deg,#2fd36a,var(--acc));border-radius:8px;transition:width .9s cubic-bezier(.2,.9,.2,1)}
@@ -108,6 +109,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
         <div class="pcinfo"><b id="pcname"></b><span id="pcteam"></span><span class="ovr"><em id="ovr"></em> összérték</span></div>
       </div>
       <div id="bars"></div>
+      <div class="facebx"><label class="mini fbtn" for="facein">Saját arc feltöltése</label><input type="file" id="facein" accept="image/*" hidden><button class="mini fbtn" id="facedel">Arc törlése</button></div>
     </div>
     <div class="right">
       <h2>Mai edzések</h2>
@@ -133,6 +135,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .ov h2{font-size:38px}.ov h3{font-size:28px;margin-top:6px}
 .chip{display:inline-block;background:var(--acc);color:#1b1600;border-radius:20px;padding:2px 12px;font-weight:900;font-size:13px}
 .q{font-size:19px;font-weight:900;margin:10px 0 8px;line-height:1.35}
+.qtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vis{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;background:light-dark(#e6f5e0,#17331f);border-radius:16px;padding:12px;margin:6px 0 6px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:42%}.grp.wide{max-width:100%}
+.gridb{display:grid;gap:6px}
+.vb{position:relative;width:42px;height:42px;padding:0;border:0;background:none;border-radius:50%;flex:none}
+.vb svg{width:100%;height:100%;display:block;transition:opacity .15s}
+.vb.on svg{opacity:.3}
+.vb.on::after{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;font:600 28px/1 Teko,sans-serif;color:#1f9d55}
+.vb.x::after{color:#e5383b}
+.op{font:600 44px/1 Teko,sans-serif;color:light-dark(#1b2a5c,#ffd21f)}
+.cnt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;margin:0 0 10px}
+.mini{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:transparent;border-radius:12px;padding:6px 12px;min-height:44px;font-weight:900;cursor:pointer}
+.opts button i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);font-size:13px;margin-right:8px;vertical-align:2px}
+.sayrow{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.auto{display:flex;align-items:center;gap:6px;font-weight:800;min-height:44px}.auto input{width:20px;height:20px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .opts button{min-height:58px;border-radius:14px;border:2px solid var(--line);background:transparent;font-weight:900;font-size:17px;padding:8px;box-shadow:0 3px 0 var(--line)}
 .opts button.r{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -205,24 +222,29 @@ const KB={
 2:[['Általános','Melyik folyó folyik át Budapesten?','Duna',['Tisza','Rába','Dráva']],['Természet','Hány fokon fagy meg a víz?','0 °C-on',['10 °C-on','−20 °C-on','100 °C-on']],['Természet','Melyik a legnagyobb bolygó a Naprendszerben?','Jupiter',['Mars','Föld','Vénusz']],['Természet','Melyik szervünk pumpálja a vért?','A szív',['A tüdő','A gyomor','A máj']],['Természet','Milyen gázt termelnek a növények, amit mi belélegzünk?','Oxigént',['Szén-dioxidot','Héliumot','Füstöt']],['Általános','Melyik ország fővárosa Párizs?','Franciaország',['Olaszország','Spanyolország','Belgium']],['Általános','Melyik ország válogatottjában játszik Haaland?','Norvégia',['Svédország','Dánia','Németország']],['Általános','Hány percig tart egy rendes focimeccs hosszabbítás nélkül?','90',['60','80','120']],['Általános','Melyik Magyarország legnagyobb tava?','Balaton',['Velencei-tó','Fertő-tó','Tisza-tó']],['Természet','Melyik emlős tud repülni?','Denevér',['Mókus','Sün','Vakond']],['Természet','Mi kering a Föld körül?','A Hold',['A Nap','A Mars','A Jupiter']],['Természet','Melyik állat gerinces?','Béka',['Giliszta','Csiga','Pók']],['Természet','Hány fokon forr a víz a tenger szintjén?','100 °C-on',['50 °C-on','80 °C-on','200 °C-on']],['Általános','Melyik ország fővárosa Oslo?','Norvégia',['Finnország','Izland','Hollandia']],['Általános','Melyik ország válogatottjának csapatkapitánya Szoboszlai Dominik?','Magyarország',['Ausztria','Szlovákia','Horvátország']]],
 3:[['Természet','Melyik gáz van a legnagyobb arányban a levegőben?','Nitrogén',['Oxigén','Szén-dioxid','Argon']],['Általános','Melyik évben győzte le az Aranycsapat 6:3-ra Angliát a Wembleyben?','1953',['1938','1966','1954']],['Természet','Mi a víz kémiai képlete?','H₂O',['CO₂','O₂','NaCl']],['Természet','Körülbelül hány csontból áll egy felnőtt ember csontváza?','206',['106','306','520']],['Természet','Melyik a Naprendszer legkisebb bolygója?','Merkúr',['Mars','Vénusz','Neptunusz']],['Természet','Melyik sejtalkotót nevezik a sejt „erőművének”?','Mitokondrium',['Sejtmag','Riboszóma','Sejtfal']],['Általános','Ki írta a Toldit?','Arany János',['Petőfi Sándor','Jókai Mór','Ady Endre']],['Természet','Körülbelül mekkora a fény sebessége?','300 000 km/s',['300 km/s','3 000 km/s','30 000 km/h']],['Általános','Melyik a Föld legnagyobb óceánja?','Csendes-óceán',['Atlanti-óceán','Indiai-óceán','Jeges-tenger']],['Természet','Melyik vitamin termelődik a bőrünkben napfény hatására?','D-vitamin',['C-vitamin','A-vitamin','B12-vitamin']],['Általános','Melyik három ország rendezte közösen a 2026-os foci-vb-t?','USA, Kanada, Mexikó',['Brazília, Argentína, Chile','Spanyolország, Portugália, Marokkó','Anglia, Skócia, Írország']],['Általános','Ki volt az Aranycsapat legendás csatára és csapatkapitánya?','Puskás Ferenc',['Albert Flórián','Détári Lajos','Bene Ferenc']],['Természet','Mi a Föld legmagasabb hegycsúcsa?','Mount Everest',['Mont Blanc','Kilimandzsáró','Kékes']],['Általános','Mit mond ki Pitagorasz tétele derékszögű háromszögre?','a² + b² = c²',['a + b = c','a · b = c²','a² − b² = c']],['Természet','Melyik bolygót nevezik „vörös bolygónak”?','Mars',['Jupiter','Szaturnusz','Uránusz']]]
 };
+KB[1].push(['Természet','Milyen színű nyáron a fű?','Zöld',['Kék','Piros','Lila']],['Természet','Melyik állat ugat úgy, hogy „vau-vau”?','Kutya',['Macska','Tehén','Kacsa']],['Természet','Melyik állat mondja, hogy „mú”?','Tehén',['Kecske','Ló','Bárány']],['Természet','Hol él a hal?','A vízben',['A fán','A föld alatt','A felhőkben']],['Természet','Mi világít nappal az égen?','A Nap',['A Hold','A csillagok','A lámpa']],['Természet','Melyik állatnak van hosszú ormánya?','Elefánt',['Zsiráf','Ló','Medve']],['Természet','Melyik állatnak van nagyon hosszú nyaka?','Zsiráf',['Víziló','Oroszlán','Nyúl']],['Természet','Mivé változik a hernyó?','Pillangóvá',['Békává','Madárrá','Hallá']],['Természet','Melyik madár nem tud repülni?','Pingvin',['Galamb','Sas','Veréb']],['Természet','Mit készítenek a méhek?','Mézet',['Tejet','Kenyeret','Sajtot']],['Természet','Melyik évszakban van a legmelegebb?','Nyáron',['Télen','Ősszel','Tavasszal']],['Természet','Melyik évszakban szokott havazni?','Télen',['Nyáron','Ősszel','Tavasszal']],['Természet','Melyik zöldség narancssárga és hosszúkás?','Sárgarépa',['Uborka','Paradicsom','Krumpli']],['Természet','Hány lába van egy kutyának?','4',['2','6','8']],['Természet','Hány lába van egy madárnak?','2',['4','6','3']],['Természet','Melyik állat hordja erszényben a kicsinyét?','Kenguru',['Nyúl','Béka','Mókus']],['Természet','Melyik testrészünkkel látunk?','A szemünkkel',['A fülünkkel','Az orrunkkal','A kezünkkel']],['Természet','Melyik testrészünkkel hallunk?','A fülünkkel',['A szemünkkel','A lábunkkal','A hajunkkal']],['Természet','Hogy hívják a béka kicsinyét?','Ebihal',['Csikó','Bárány','Kiscica']],['Természet','Hogy hívják a ló kicsinyét?','Csikó',['Borjú','Malac','Gida']],['Természet','Hogy hívják a tehén kicsinyét?','Borjú',['Csikó','Bárány','Kölyök']],['Természet','Melyik állat szereti a répát és hosszú füle van?','Nyúl',['Egér','Sün','Róka']],['Természet','Milyen színű a hó?','Fehér',['Fekete','Zöld','Piros']],['Természet','Melyik gyümölcs piros és kerek, és fán terem?','Alma',['Banán','Szőlő','Dinnye']],['Általános','Milyen alakú a focilabda?','Gömb',['Kocka','Háromszög','Henger']],['Általános','Hány kapu van egy focipályán?','2',['1','3','4']],['Általános','Ki fütyül a focimeccsen?','A játékvezető',['A kapus','Az edző','A szurkoló']],['Általános','Milyen lapot kap, aki nagyon csúnyán szabálytalankodik?','Piros lapot',['Kék lapot','Zöld lapot','Lila lapot']],['Általános','Milyen színű a citrom?','Sárga',['Kék','Lila','Fekete']],['Általános','Hány ujj van egy kezünkön?','5',['4','6','10']],['Általános','Hány hónap van egy évben?','12',['10','7','24']],['Általános','Melyik nap jön hétfő után?','Kedd',['Szerda','Vasárnap','Péntek']],['Általános','Melyik nap van vasárnap előtt?','Szombat',['Péntek','Hétfő','Csütörtök']],['Általános','Milyen színű a magyar zászló?','Piros, fehér, zöld',['Kék, sárga','Piros, fehér, kék','Fekete, piros, sárga']],['Általános','A közlekedési lámpa melyik színénél szabad átmenni?','Zöld',['Piros','Sárga','Kék']],['Általános','Hány kereke van egy biciklinek?','2',['3','4','1']],['Általános','Hány kereke van egy autónak?','4',['2','3','6']],['Általános','Mivel mérjük az időt?','Órával',['Vonalzóval','Mérleggel','Hőmérővel']],['Általános','Milyen színt kapsz, ha a pirosat és a sárgát összekevered?','Narancssárga',['Kék','Zöld','Fekete']],['Általános','Milyen színt kapsz, ha a pirosat és a fehéret összekevered?','Rózsaszín',['Zöld','Barna','Kék']],['Általános','Melyik évszakban van karácsony?','Télen',['Nyáron','Tavasszal','Ősszel']],['Általános','Mivel rúgják a labdát a focisták?','A lábukkal',['A kezükkel','A fejükkel csak','A könyökükkel']]);
+KB[2].push(['Általános','Hány perc van fél órában?','30',['15','45','60']],['Általános','Hány óra van egy napban?','24',['12','20','48']],['Általános','Melyik a leghosszabb folyó Magyarországon?','Tisza',['Duna','Rába','Maros']],['Természet','Milyen állat a bálna?','Emlős',['Hal','Hüllő','Kétéltű']],['Természet','Melyik bolygó van a legközelebb a Naphoz?','Merkúr',['Föld','Mars','Szaturnusz']],['Általános','Hány fokos a derékszög?','90',['45','180','60']],['Természet','Hogy hívjuk, amikor a víz gőzzé válik?','Párolgás',['Fagyás','Olvadás','Lecsapódás']],['Természet','Melyik szervünkkel lélegzünk?','A tüdőnkkel',['A szívünkkel','A gyomrunkkal','A vesénkkel']],['Általános','Melyik ország fővárosa Madrid?','Spanyolország',['Portugália','Olaszország','Mexikó']],['Általános','Melyik országban van Liverpool városa?','Anglia',['Skócia','Írország','Wales']],['Általános','Hány oldala van egy háromszögnek?','3',['4','5','6']],['Általános','Hány centiméter egy méter?','100',['10','1000','50']],['Természet','Melyik évszak kezdődik márciusban?','A tavasz',['A nyár','Az ősz','A tél']],['Természet','Mit eszik a panda legszívesebben?','Bambuszt',['Halat','Mézet','Banánt']]);
 const pools={};
 function near(a,sp){const s=new Set();let g=0;while(s.size<3&&g<200){g++;const d=a+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*sp));if(d>=0&&d!==a)s.add(d)}return [...s]}
 function mathQ(l){
- const nm=P[S.p].name;let q,a,sp=3,u='';const t=rnd(0,2);
- if(l===1){
-  if(t===0){const x=rnd(2,9),y=rnd(2,9);q=`${nm} az edzésen ${x} lövést adott le, aztán még ${y} darabot. Hány lövés volt összesen?`;a=x+y}
-  else if(t===1){const x=rnd(10,20),y=rnd(2,9);q=`A zsákban ${x} labda volt, ${y} elgurult. Hány labda maradt?`;a=x-y}
-  else{const x=rnd(3,12),y=rnd(2,8);q=`Mennyi ${x} + ${y}?`;a=x+y}
- }else if(l===2){
+ const nm=P[S.p].name;let q,a,sp=3,u='',vis=null;
+ if(l===1){const t=rnd(0,4);
+  if(t===0){const x=rnd(1,6),y=rnd(1,6);q=`${nm} először ${x} labdát rúgott a kapuba, aztán még ${y} labdát. Hány labda van összesen?`;a=x+y;vis={t:'add',a:x,b:y}}
+  else if(t===1){const x=rnd(4,10),y=rnd(1,x-1);q=`A kosárban ${x} labda volt. ${y} labda elgurult. Hány labda maradt? Koppints az elgurult labdákra!`;a=x-y;vis={t:'sub',n:x}}
+  else if(t===2){const n=rnd(3,12);q='Hány labdát látsz? Koppints mindegyikre, miközben számolsz!';a=n;vis={t:'count',n}}
+  else if(t===3){const x=rnd(2,8);let y=rnd(2,8);if(Math.random()<.2)y=x;const ans=x>y?'A bal oldalon':x<y?'A jobb oldalon':'Ugyanannyi';return{c:'Matek',q:'Melyik oldalon van több labda?',a:ans,opts:['A bal oldalon','A jobb oldalon','Ugyanannyi'],vis:{t:'cmp',a:x,b:y}}}
+  else{const x=rnd(2,7),y=rnd(1,10-x);q=`Mennyi ${x} + ${y}?`;a=x+y;vis={t:'add',a:x,b:y}}
+ }else if(l===2){const t=rnd(0,3);
   if(t===0){const x=rnd(2,9);q=`${x} csapat van a tornán, mindegyikben 11 játékos. Hány játékos ez összesen?`;a=11*x;sp=11}
   else if(t===1){const x=rnd(2,9),y=rnd(2,9);q=`${x*y} labdát ${x} gyerek között osztunk el egyenlően. Hány labda jut egy gyereknek?`;a=y}
-  else{const x=rnd(12,89)*10,y=rnd(11,99);q=`A lelátón ${x} néző ült, majd jött még ${y}. Hányan vannak most?`;a=x+y;sp=10}
- }else{
+  else if(t===2){const x=rnd(12,89)*10,y=rnd(11,99);q=`A lelátón ${x} néző ült, majd jött még ${y}. Hányan vannak most?`;a=x+y;sp=10}
+  else{const r=rnd(2,5),c=rnd(2,5);q=`A labdák ${r} sorban állnak, minden sorban ${c} labda van. Hány labda van összesen?`;a=r*c;vis={t:'grid',r,c}}
+ }else{const t=rnd(0,2);
   if(t===0){const k=rnd(2,18);q=`20 lövésből ${k} lett gól. Hány százalékos volt a pontosság?`;a=k*5;sp=10;u='%'}
   else if(t===1){const x=rnd(2,12),b=rnd(3,20);q=`Oldd meg: 3x + ${b} = ${3*x+b}. Mennyi x?`;a=x}
   else{const x=rnd(18,22)*5,y=rnd(12,14)*5;q=`Egy focipálya ${x} m hosszú és ${y} m széles. Mekkora a területe?`;a=x*y;sp=400;u=' m²'}
  }
- const f=v=>v+u;return {c:'Matek',q,a:f(a),opts:shuffle([f(a),...near(a,sp).map(f)])};
+ const f=v=>v+u;return {c:'Matek',q,a:f(a),opts:shuffle([f(a),...near(a,sp).map(f)]),vis};
 }
 function knowQ(l){const b=KB[l];if(!pools[l]||!pools[l].length)pools[l]=shuffle(b.map((_,i)=>i));const it=b[pools[l].pop()];return {c:it[0],q:it[1],a:it[2],opts:shuffle([it[2],...it[3]])}}
 let qn=0;const nextQ=()=>(++qn%2)?mathQ(lvl()):knowQ(lvl());
@@ -282,13 +304,17 @@ function hairTop(c,k,back){
 function face(c,k){
  if(k.beard){c.beginPath();c.moveTo(-12,-125);c.quadraticCurveTo(-12,-104,0,-103.5);c.quadraticCurveTo(12,-104,12,-125);c.lineTo(10,-121);c.quadraticCurveTo(0,-113,-10,-121);c.closePath();fs(c,k.hair)}
  c.lineWidth=2;el(c,-4.6,-130,4.3,5.3,'#fff');el(c,4.6,-130,4.3,5.3,'#fff');
- c.fillStyle=INK;c.beginPath();c.arc(-3.4,-129.4,2,0,7);c.arc(5.8,-129.4,2,0,7);c.fill();
+ c.fillStyle=INK;c.beginPath();c.arc(-3.4,-129.4,2,0,7);c.arc(5.8,-129.4,2,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(-2.8,-130.2,.7,0,7);c.arc(6.4,-130.2,.7,0,7);c.fill();c.fillStyle='rgba(255,105,105,.28)';c.beginPath();c.ellipse(-8.2,-119.5,2.8,1.8,0,0,7);c.ellipse(8.2,-119.5,2.8,1.8,0,0,7);c.fill();
  c.lineWidth=2.8;c.beginPath();c.moveTo(-9,k.mad?-138:-137);c.lineTo(-1.6,k.mad?-135.5:-137.5);c.moveTo(1.6,k.mad?-135.5:-137.5);c.lineTo(9,k.mad?-138:-137);c.stroke();
  c.lineWidth=2;el(c,1.2,-123,3.8,4.4,k.skin);
  if(k.mst){c.beginPath();c.moveTo(-7,-117.5);c.quadraticCurveTo(0,-122,7,-117.5);c.quadraticCurveTo(0,-119,-7,-117.5);fs(c,k.hair)}
  c.lineWidth=2.3;c.beginPath();c.moveTo(-8.6,-117.6);c.quadraticCurveTo(0,-115.4,8.6,-117.6);c.quadraticCurveTo(7.4,-107.2,0,-106.8);c.quadraticCurveTo(-7.4,-107.2,-8.6,-117.6);c.closePath();fs(c,'#fff');
  c.lineWidth=1.2;c.beginPath();c.moveTo(-7.6,-112.6);c.quadraticCurveTo(0,-111,7.6,-112.6);[-4,0,4].forEach(x=>{c.moveTo(x,-116.4);c.lineTo(x,-108)});c.stroke();c.lineWidth=2.6;
 }
+let FACE=null;
+const useFace=k=>!!(FACE&&S&&k===P[S.p]);
+function photoHead(c,x,y,rx,ry){c.save();c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fillStyle='#ddd';c.fill();c.clip();const s2=Math.max(rx,ry)*2;c.drawImage(FACE,x-s2/2,y-s2/2,s2,s2);c.restore();c.lineWidth=2.6;c.strokeStyle=INK;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.stroke()}
+function setFace(d){FACE=null;if(!d)return;const im=new Image();im.onload=()=>{FACE=im;if(S&&$('#hub').classList.contains('on'))paint($('#pcv'),P[S.p])};im.src=d}
 function fig(c,x,y,h,k,o={}){
  const u=h/150;c.save();c.translate(x,y);if(o.tilt)c.rotate(o.tilt);c.scale(u,u);
  c.lineJoin='round';c.lineCap='round';c.lineWidth=2.6;c.strokeStyle=INK;
@@ -317,11 +343,13 @@ function fig(c,x,y,h,k,o={}){
  else if(num!==undefined){c.fillStyle=k.numc;c.font='600 15px Teko,sans-serif';c.fillText(num,0,-77)}
  if(k.band){c.save();c.translate(24.5,-86);c.rotate(.5);rr(c,-4.5,-4,9,8,1.5);fs(c,'#e9ff3a');c.fillStyle=INK;c.font='900 6px Nunito,sans-serif';c.fillText('C',0,.5);c.restore()}
  limb(c,[[0,-95],[0,-112]],6.4,k.skin);
- hairBehind(c,k,o.back);
+ const ph_=!o.back&&useFace(k);
+ if(!ph_)hairBehind(c,k,o.back);
  el(c,-12.2,-124,2.6,3.8,k.skin);el(c,12.2,-124,2.6,3.8,k.skin);
- c.beginPath();c.ellipse(0,-125,12.2,14.6,0,0,7);fs(c,k.skin);
+ if(ph_){photoHead(c,0,-126,13.5,16)}
+ else{c.beginPath();c.ellipse(0,-125,12.2,14.6,0,0,7);fs(c,k.skin);
  if(!o.back)face(c,k);
- hairTop(c,k,o.back);
+ hairTop(c,k,o.back)}
  c.restore();
 }
 function side(c,x,y,h,k,ph){
@@ -337,6 +365,7 @@ function side(c,x,y,h,k,ph){
  rr(c,-11,-97,22,37,7);c.fillStyle=k.shirt;c.fill();c.stroke();
  c.fillStyle=k.numc;c.textAlign='center';c.textBaseline='middle';c.font='600 16px Teko,sans-serif';c.fillText(k.num??'',-1,-78);
  limb(c,[[3,-95],[7,-111]],6.2,k.skin);
+ if(useFace(k)){photoHead(c,7,-125,13,15.5)}else{
  if(k.hs==='afro'){c.beginPath();c.arc(3,-129,18,0,7);fs(c,k.hair)}
  if(k.hs==='tied'){c.beginPath();c.arc(-6,-136,5.6,0,7);fs(c,k.hair)}
  c.beginPath();c.ellipse(7,-124,12,14,0,0,7);fs(c,k.skin);el(c,1.5,-124,2.6,3.8,k.skin);
@@ -349,6 +378,7 @@ function side(c,x,y,h,k,ph){
   if(k.hs==='wavy')for(let i=0;i<4;i++){c.beginPath();c.arc(-3+i*6,-139+Math.abs(i-1.5)*1.2,4.6,Math.PI,0);fs(c,k.hair)}
   if(k.hs==='spiky')for(let i=0;i<4;i++){poly(c,[[-4+i*6,-138],[-1+i*6,-148],[2+i*6,-138]]);fs(c,k.hair)}}
  if(k.hs==='mohawk'){poly(c,[[-2,-131],[2,-147],[8,-141],[13,-145],[14,-136]]);fs(c,k.hair)}
+ }
  c.restore();leg(ph,0);arm(ph,0);c.restore();
 }
 function tok(c,x,y,r,k,num,ang=0,sel=0){
@@ -420,7 +450,7 @@ function play(type,o,title,how){
  return new Promise(res=>{
   show('play');$('#htitle').textContent=title;info('');fit();
   cx.drawImage(stadium(W,H*.5),0,0,W,H*.5);cx.fillStyle='#56b245';cx.fillRect(0,H*.5,W,H*.5);
-  const iv=$('#intro');iv.innerHTML=`<div class="card"><span class="chip">${esc(SK[o.sk]||'Edzés')}</span><h2>${esc(title)}</h2><p>${esc(how)}</p><p class="mut"><b>${S.day}. nap</b> – minden nappal nehezebb. ${esc(EFF[o.sk]||'')} Most: ${S.st[o.sk]||0} pont.</p><button class="big" id="istart">Start</button></div>`;iv.classList.add('on');
+  const iv=$('#intro');iv.innerHTML=`<div class="card"><span class="chip">${esc(SK[o.sk]||'Edzés')}</span><h2>${esc(title)}</h2><p>${esc(how)}</p><p class="mut"><b>${S.day}. nap</b> – minden nappal nehezebb. ${esc(EFF[o.sk]||'')} Most: ${S.st[o.sk]||0} pont.</p><button class="big" id="istart">Start</button><button class="big" id="icancel" style="background:var(--line);box-shadow:none;color:var(--ink)">Vissza</button></div>`;iv.classList.add('on');$('#icancel').onclick=()=>quitFn&&quitFn();
   $('#istart').onclick=()=>{iv.classList.remove('on');fit();G=mk(GAMES[type](o));G.endFn=res;last=performance.now();raf=requestAnimationFrame(loop)};
   quitFn=()=>{iv.classList.remove('on');stop();res({score:0,ok:false,quit:true})};
  });
@@ -686,18 +716,41 @@ GAMES.pass=o=>{
 /* ---------- ablakok, kvíz ---------- */
 const MO=$('#modal'),MB=$('#mbody');
 function modal(html,btn='Tovább'){return new Promise(r=>{MB.innerHTML=html+`<button class="big" id="mok">${esc(btn)}</button>`;MO.classList.add('on');MB.scrollTop=0;$('#mok').onclick=()=>{MO.classList.remove('on');r()}})}
+const BALL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="#fff"/><g fill="#151515"><polygon points="12.00,8.30 15.52,10.86 14.17,14.99 9.83,14.99 8.48,10.86"/><polygon points="12.00,5.90 9.62,4.17 10.53,1.38 13.47,1.38 14.38,4.17"/><polygon points="17.80,10.11 18.71,7.32 21.65,7.32 22.56,10.11 20.18,11.84"/><polygon points="15.59,16.94 18.52,16.94 19.43,19.73 17.05,21.46 14.68,19.73"/><polygon points="8.41,16.94 9.32,19.73 6.95,21.46 4.57,19.73 5.48,16.94"/><polygon points="6.20,10.11 3.82,11.84 1.44,10.11 2.35,7.32 5.29,7.32"/></g><path d="M12.00 8.30L12.00 5.70M15.52 10.86L17.99 10.05M14.17 14.99L15.70 17.10M9.83 14.99L8.30 17.10M8.48 10.86L6.01 10.05" stroke="#151515" stroke-width="1.2"/><circle cx="12" cy="12" r="10.6" fill="none" stroke="#151515" stroke-width="1.8"/><ellipse cx="8.3" cy="7.6" rx="2" ry="1.1" fill="#fff" opacity=".85" transform="rotate(-35 8.3 7.6)"/></svg>';
+function visHTML(v){
+ const bs=(n,g)=>Array.from({length:n},()=>`<button class="vb" data-g="${g}" aria-label="labda">${BALL}</button>`).join('');
+ let h;
+ if(v.t==='add'||v.t==='cmp')h=`<div class="grp">${bs(v.a,0)}</div><b class="op">${v.t==='add'?'+':'?'}</b><div class="grp">${bs(v.b,1)}</div>`;
+ else if(v.t==='grid')h=`<div class="gridb" style="grid-template-columns:repeat(${v.c},auto)">${bs(v.r*v.c,0)}</div>`;
+ else h=`<div class="grp wide">${bs(v.n,0)}</div>`;
+ return `<div class="vis">${h}</div><p class="cnt"><span id="cnt">${v.t==='sub'?'Koppints az elgurult labdákra':'Koppints a labdákra számolás közben'}</span><button class="mini" id="vclr">Újra</button></p>`;
+}
+let VO=null;
+function pickV(){try{VO=speechSynthesis.getVoices().find(v=>/^hu/i.test(v.lang))||null}catch(e){}}
+try{speechSynthesis.onvoiceschanged=pickV;pickV()}catch(e){}
+function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/\+/g,' meg ').replace(/ − /g,' mínusz '));u.lang='hu-HU';if(VO)u.voice=VO;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const SPK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function quiz(sk,{gain=3,loss=1,title='Bónuszkérdés'}={}){
  return new Promise(res=>{
-  const q=nextQ();
-  MB.innerHTML=`<span class="chip">${esc(q.c)}</span> <span class="mut">${esc(title)} · ${esc(SK[sk])}</span><p class="q">${esc(q.q)}</p><div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="fb" id="fb"></p><div id="qn"></div>`;
-  MO.classList.add('on');
+  const q=nextQ(),L='ABCD';if(S.tts===undefined)S.tts=lvl()===1;
+  const sayQ=()=>speak(q.q+'. '+q.opts.map((o,i)=>`${L[i]}: ${o}`).join('. '));
+  MB.innerHTML=`<div class="qtop"><span class="chip">${esc(q.c)}</span><span class="mut">${esc(title)} · ${esc(SK[sk])}</span></div><p class="q">${esc(q.q)}</p>${q.vis?visHTML(q.vis):''}<div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}"><i>${L[i]}</i>${esc(o)}</button>`).join('')}</div><div class="sayrow"><button class="mini say" id="say">${SPK} Felolvasás</button><label class="auto"><input type="checkbox" id="auto" ${S.tts?'checked':''}> magától</label></div><p class="fb" id="fb"></p><div id="qn"></div>`;
+  MO.classList.add('on');MB.scrollTop=0;
+  $('#say').onclick=sayQ;$('#auto').onchange=e=>{S.tts=e.target.checked;save();if(S.tts)sayQ();else hush()};
+  if(q.vis){const bs=[...MB.querySelectorAll('.vb')],sub=q.vis.t==='sub',cnt=$('#cnt');
+   const upd=()=>{let n=0;bs.forEach(b=>{if(b.classList.contains('on')){n++;b.dataset.n=sub?'✕':n}});cnt.textContent=sub?`Kihúzva: ${n}`:`Megszámolva: ${n}`};
+   bs.forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.classList.toggle('x',sub);upd()});
+   $('#vclr').onclick=()=>{bs.forEach(b=>b.classList.remove('on','x'));cnt.textContent=sub?'Kihúzva: 0':'Megszámolva: 0'}}
+  if(S.tts)sayQ();
   MB.querySelectorAll('.opts button').forEach(bt=>bt.onclick=()=>{
    const ok=q.opts[+bt.dataset.i]===q.a;
    MB.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(q.opts[+x.dataset.i]===q.a)x.classList.add('r')});
    if(!ok)bt.classList.add('w');
    addStat(sk,ok?gain:-loss);save();
    $('#fb').innerHTML=ok?`<span style="color:var(--ok)">Helyes! +${gain} ${esc(SK[sk])}</span>`:`<span style="color:var(--red)">Nem talált. A helyes válasz: ${esc(q.a)}. −${loss} ${esc(SK[sk])}</span>`;
-   $('#qn').innerHTML='<button class="big" id="qok">Tovább</button>';$('#qok').onclick=()=>{MO.classList.remove('on');res(ok)};
+   if(S.tts)speak(ok?'Helyes! Ügyes vagy!':`Nem talált. A helyes válasz: ${q.a}.`);
+   $('#qn').innerHTML='<button class="big" id="qok">Tovább</button>';$('#qok').onclick=()=>{hush();MO.classList.remove('on');res(ok)};
   });
  });
 }
@@ -755,7 +808,7 @@ $('#go').onclick=()=>{
  $('#ferr').textContent='';S={name,age,p:pick,st:{...P[pick].st},day:1,done:{},wins:0,played:0};save();renderHub();show('hub');
 };
 $('#reset').onclick=()=>{MB.innerHTML=`<h2>Új játék?</h2><p>A mostani játékos és minden pont elvész.</p><button class="big" id="ry">Igen, újrakezdem</button><button class="big" id="rn" style="background:var(--line);box-shadow:none">Mégse</button>`;MO.classList.add('on');
- $('#rn').onclick=()=>MO.classList.remove('on');$('#ry').onclick=()=>{MO.classList.remove('on');try{localStorage.removeItem(KEY)}catch(e){}S=null;pick=null;$('#fname').value='';$('#fage').value='';$('#flvl').textContent='';renderSetup();show('setup')}};
+ $('#rn').onclick=()=>MO.classList.remove('on');$('#ry').onclick=()=>{MO.classList.remove('on');try{localStorage.removeItem(KEY)}catch(e){}S=null;setFace(null);pick=null;$('#fname').value='';$('#fage').value='';$('#flvl').textContent='';renderSetup();show('setup')}};
 function renderHub(){
  const k=P[S.p];
  $('#pc').style.setProperty('--kc',k.shirt);
@@ -772,7 +825,9 @@ function renderHub(){
  $('#reco').textContent=`Mai ellenfél: ${OPP[(S.day-1)%OPP.length]} – erő ${oppStr()}, a te összértéked ${ovrOf()}. Minden nap nehezebb az edzés és a meccs: gyűjts skillpontot az edzéseken és a kérdésekkel (jó válasz +3, rossz −1), mert ettől lesz a játékosod tényleg gyorsabb, pontosabb, erősebb.`;
  mb.onclick=()=>{if(!mb.disabled)runMatch()};
 }
-const go=()=>{S=load();if(S){renderHub();show('hub')}else{renderSetup();show('setup')}};
+$('#facein').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!S)return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;const sz=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-sz)/2,(im.height-sz)*.3,sz,sz,0,0,180,180);S.face=c.toDataURL('image/jpeg',.82);save();setFace(S.face);URL.revokeObjectURL(url)};im.onerror=()=>URL.revokeObjectURL(url);im.src=url};
+$('#facedel').onclick=()=>{if(!S)return;S.face=null;save();setFace(null);paint($('#pcv'),P[S.p])};
+const go=()=>{S=load();if(S)setFace(S.face);if(S){renderHub();show('hub')}else{renderSetup();show('setup')}};
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);
 }
 </script>
